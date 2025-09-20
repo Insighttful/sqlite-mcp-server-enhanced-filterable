@@ -183,6 +183,8 @@ docker run -i --rm \
 
 The SQLite MCP Server provides **67 specialized tools** across **13 categories**:
 
+> 💡 **Want the complete tool list?** See the [**detailed tool reference**](./docs/FULL-README.md#-available-tools-resources--prompts) with descriptions for all 67 tools, 7 resources, and 6 prompts.
+
 | Category | Tools | Description |
 |----------|-------|-------------|
 | **Core Database** | 8 | CRUD operations, schema management, transactions |

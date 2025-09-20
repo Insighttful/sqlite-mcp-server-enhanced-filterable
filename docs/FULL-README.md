@@ -118,6 +118,141 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 **⚠️ Tool Count Consideration**
 The server exposes **67 tools** by default. MCP clients (e.g., Cursor) may warn around 80 tools and can become unstable past \~100–120. You can disable unneeded tools in client settings to slim down usage for your workflow.
 
+### 🔧 Available Tools, Resources & Prompts
+
+#### **Core Database Tools** (15 tools)
+| Tool | Description |
+|------|-------------|
+| `read_query` | Execute SELECT queries on the SQLite database |
+| `write_query` | Execute INSERT, UPDATE, or DELETE queries |
+| `create_table` | Create new tables in the database |
+| `list_tables` | List all tables in the database |
+| `describe_table` | Get schema information for a specific table |
+| `append_insight` | Add business insights to the memo |
+| `vacuum_database` | Optimize database by reclaiming unused space |
+| `analyze_database` | Update database statistics for query optimization |
+| `integrity_check` | Check database integrity and report corruption |
+| `database_stats` | Get database performance and usage statistics |
+| `index_usage_stats` | Get index usage statistics for optimization |
+| `backup_database` | Create database backups to files |
+| `restore_database` | Restore database from backup files |
+| `verify_backup` | Verify integrity of backup files |
+| `pragma_settings` | Get/set SQLite PRAGMA configuration settings |
+
+#### **Advanced PRAGMA Operations** (5 tools)
+| Tool | Description |
+|------|-------------|
+| `pragma_optimize` | Run PRAGMA optimize for performance improvements |
+| `pragma_table_info` | Get detailed table schema using PRAGMA table_info |
+| `pragma_database_list` | List all attached databases with file paths |
+| `pragma_compile_options` | Show SQLite compile-time options and capabilities |
+
+#### **Full-Text Search (FTS5)** (3 tools)
+| Tool | Description |
+|------|-------------|
+| `create_fts_table` | Create FTS5 virtual tables for full-text search |
+| `rebuild_fts_index` | Rebuild FTS5 indexes for optimal performance |
+| `fts_search` | Perform enhanced full-text search with ranking and snippets |
+
+#### **Virtual Table Management** (8 tools)
+| Tool | Description |
+|------|-------------|
+| `create_rtree_table` | Create R-Tree virtual tables for spatial indexing |
+| `create_csv_table` | Create virtual tables to access CSV files |
+| `create_series_table` | Create generate_series virtual tables for sequences |
+| `list_virtual_tables` | List all virtual tables in the database |
+| `drop_virtual_table` | Drop virtual tables with confirmation |
+| `virtual_table_info` | Get detailed information about virtual tables |
+| `create_enhanced_csv_table` | Create CSV tables with automatic data type inference |
+| `create_json_collection_table` | Create virtual tables for JSON file collections (JSONL, arrays) |
+
+#### **Data Analysis & Schema Tools** (2 tools)
+| Tool | Description |
+|------|-------------|
+| `analyze_csv_schema` | Analyze CSV files and infer data types without creating tables |
+| `analyze_json_schema` | Analyze JSON file collections and infer schema |
+
+#### **Geospatial (SpatiaLite)** (7 tools)
+| Tool | Description |
+|------|-------------|
+| `load_spatialite` | Load SpatiaLite extension for geospatial capabilities |
+| `create_spatial_table` | Create spatial tables with geometry columns |
+| `spatial_index` | Create or drop spatial indexes on geometry columns |
+| `spatial_query` | Execute spatial queries with geometric operations |
+| `geometry_operations` | Common geometry operations (buffer, intersection, union, etc.) |
+| `import_shapefile` | Import Shapefile data into spatial tables |
+| `spatial_analysis` | Perform spatial analysis (nearest neighbor, spatial join, etc.) |
+
+#### **Semantic Search & Embeddings** (8 tools)
+| Tool | Description |
+|------|-------------|
+| `create_embeddings_table` | Create tables optimized for storing embeddings with metadata |
+| `store_embedding` | Store embedding vectors with associated metadata |
+| `semantic_search` | Perform semantic similarity search using cosine similarity |
+| `hybrid_search` | Combine FTS5 keyword search with semantic similarity |
+| `calculate_similarity` | Calculate cosine similarity between embedding vectors |
+| `batch_similarity_search` | Perform similarity search with multiple query vectors |
+| `create_vector_index` | Create optimized indexes for vector similarity search |
+| `optimize_vector_search` | Perform optimized vector similarity search using indexes |
+
+#### **Vector Index Optimization** (2 tools)
+| Tool | Description |
+|------|-------------|
+| `analyze_vector_index` | Analyze vector index performance and statistics |
+| `rebuild_vector_index` | Rebuild vector indexes for optimal performance |
+
+#### **Statistical Analysis** (8 tools)
+| Tool | Description |
+|------|-------------|
+| `descriptive_statistics` | Calculate comprehensive descriptive statistics for numeric columns |
+| `correlation_analysis` | Calculate correlation coefficients between numeric columns |
+| `percentile_analysis` | Calculate percentiles and quartiles for numeric columns |
+| `distribution_analysis` | Analyze distribution (skewness, kurtosis, normality) |
+| `moving_averages` | Calculate moving averages and trend analysis for time series |
+| `outlier_detection` | Detect outliers using IQR method and Z-score analysis |
+| `regression_analysis` | Perform linear regression analysis between variables |
+| `hypothesis_testing` | Perform statistical hypothesis tests (t-test, chi-square) |
+
+#### **Text Processing & Advanced Search** (9 tools)
+| Tool | Description |
+|------|-------------|
+| `validate_json` | Validate JSON strings and provide detailed feedback |
+| `test_jsonb_conversion` | Test conversion of JSON strings to JSONB format |
+| `regex_extract` | Extract text using PCRE-style regular expressions |
+| `regex_replace` | Replace text using PCRE-style regular expressions |
+| `fuzzy_match` | Find fuzzy matches using Levenshtein distance |
+| `phonetic_match` | Find phonetic matches using Soundex and Metaphone |
+| `text_similarity` | Calculate text similarity between columns or reference text |
+| `text_normalize` | Normalize text with various transformations |
+| `advanced_search` | Advanced search combining multiple text processing techniques |
+| `text_validation` | Validate text against various patterns and rules |
+
+---
+
+#### **📊 MCP Resources** (7 resources)
+| Resource | URI | Description |
+|----------|-----|-------------|
+| Database Schema | `database://schema` | Complete database schema with tables, columns, indexes, and relationships |
+| Server Capabilities | `database://capabilities` | Comprehensive server capabilities matrix including all tools and features |
+| Table Statistics | `database://statistics` | Real-time database statistics, table sizes, row counts, and optimization recommendations |
+| Search Index Status | `database://search_indexes` | Status of FTS5 full-text search and semantic search indexes with performance metrics |
+| Performance Insights | `database://performance` | Database performance analysis, optimization tips, and health recommendations |
+| Business Insights Memo | `memo://insights` | A living document of discovered business insights |
+| JSON Diagnostics | `diagnostics://json` | Diagnostic information about JSON handling capabilities |
+
+---
+
+#### **🎯 MCP Prompts** (6 prompts)
+| Prompt | Description |
+|--------|-------------|
+| `semantic_query` | Guide for translating natural language queries into semantic search + SQL operations |
+| `summarize_table` | Intelligent table analysis and summary generation with key statistics |
+| `optimize_database` | Step-by-step database optimization workflow with performance analysis |
+| `setup_semantic_search` | Complete guide for setting up semantic search with embeddings |
+| `hybrid_search_workflow` | Step-by-step implementation of hybrid keyword + semantic search |
+| `mcp-demo` | Seed database with initial data and demonstrate SQLite MCP Server capabilities |
+| `json-diagnostic` | Check SQLite JSONB capabilities and run diagnostics |
+
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
 ---
