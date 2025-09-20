@@ -1,11 +1,66 @@
 # SQLite MCP Server
 
-*Last Updated: September 20, 2025 2:55 AM EST – v2.4.0*
+*Last Updated: September 20, 2025 4:13 PM EST*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Version](https://img.shields.io/badge/version-v2.4.0-green)
 [![GitHub Stars](https://img.shields.io/github/stars/neverinfamous/sqlite-mcp-server?style=social)](https://github.com/neverinfamous/sqlite-mcp-server)
+
+---
+
+## 📋 Table of Contents
+
+### Quick Start
+- [🚀 Quick Try](#-quick-try)
+- [✅ Quick Test - Verify Everything Works](#-quick-test---verify-everything-works)
+- [📦 Getting Started](#-getting-started)
+
+### Core Information
+- [🔍 Overview](#-overview)
+- [⭐ Key Features](#-key-features)
+- [🏷️ Attribution](#-attribution)
+
+### Installation & Configuration
+- [📋 Installation Requirements](#-installation-requirements)
+- [🐍 Quick Start (Python)](#-quick-start-python)
+- [⚙️ MCP Client Configuration](#-mcp-client-configuration)
+- [🐳 Docker Hub Deployment](#-docker-hub-deployment)
+- [🗄️ Database Configuration](#-database-configuration)
+
+### Core Features & Tools
+- [📊 Components](#-components)
+  - [📚 Resources](#resources)
+  - [🔧 Tools](#tools)
+  - [💾 JSONB Binary Storage](#jsonb-binary-storage)
+  - [✅ JSON Validation and JSONB Support](#json-validation-and-jsonb-support)
+  - [🔒 Transaction Safety](#transaction-safety)
+  - [🔗 Foreign Key Constraint Enforcement](#foreign-key-constraint-enforcement)
+
+### Advanced Features
+- [📝 Advanced Text Processing](#-advanced-text-processing)
+- [📈 Statistical Analysis Library](#-statistical-analysis-library)
+- [🔍 Full-Text Search (FTS5)](#-full-text-search-fts5)
+- [💾 Backup & Restore Operations](#-backup--restore-operations)
+- [⚙️ Advanced PRAGMA Operations](#-advanced-pragma-operations)
+- [📊 Virtual Table Management](#-virtual-table-management)
+- [🧠 Semantic/Vector Search](#-semanticvector-search)
+- [🌍 SpatiaLite Geospatial Analytics](#-spatialite-geospatial-analytics)
+- [📋 Enhanced Virtual Tables](#-enhanced-virtual-tables)
+- [⚡ Vector Index Optimization](#-vector-index-optimization)
+- [🤖 Intelligent MCP Resources & Prompts](#-intelligent-mcp-resources--prompts)
+
+### Usage & Best Practices
+- [✅ Best Practices for Using SQLite MCP](#-best-practices-for-using-sqlite-mcp)
+- [🔧 Troubleshooting](#-troubleshooting)
+
+### Project Information
+- [🤝 Contributing](#-contributing)
+- [🔒 Security](#-security)
+- [💬 Support](#-support)
+- [📄 License](#-license)
+
+---
 
 ## 🚀 Quick Try
 
@@ -18,13 +73,21 @@ docker run -i --rm \
   --db-path /workspace/sqlite_mcp.db
 ```
 
-## Overview
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🔍 Overview
 
 The SQLite MCP Server transforms SQLite into a powerful, AI-ready database engine. It combines standard relational operations with advanced analytics, text and vector search, geospatial capabilities, and intelligent workflow automation. By layering business intelligence tools, semantic resources, and guided prompts on top of SQLite, it enables both developers and AI assistants to interact with data more naturally and effectively.
 
 This makes it not just a database interface, but a **workflow-aware assistant** for developers and AI systems.
 
-## Key Features
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## ⭐ Key Features
 
 * **Advanced Text Processing**: Comprehensive text analysis toolkit with 8 specialized tools: PCRE regex extraction/replacement, fuzzy matching with Levenshtein distance, phonetic matching (Soundex/Metaphone), text similarity analysis (Cosine/Jaccard), normalization operations, pattern validation, advanced multi-method search, and comprehensive text validation
 * **Statistical Analysis Library**: Comprehensive statistical functions for data analysis including descriptive statistics, percentile analysis, and time series analysis
@@ -54,13 +117,21 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 **⚠️ Tool Count Consideration**
 The server exposes **67 tools** by default. MCP clients (e.g., Cursor) may warn around 80 tools and can become unstable past \~100–120. You can disable unneeded tools in client settings to slim down usage for your workflow.
 
-## Attribution
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🏷️ Attribution
 
 This project is based on the original SQLite MCP Server from the [Model Context Protocol Servers](https://github.com/modelcontextprotocol/servers/tree/2025.4.24/src/sqlite) repository.
 
-**Original Authors**: Model Context Protocol Team
-**Original Repository**: [https://github.com/modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers)
+**Original Authors**: Model Context Protocol Team  
+**Original Repository**: [https://github.com/modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers)  
 **License**: MIT License
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
 
 ## ✅ Quick Test - Verify Everything Works
 
@@ -74,7 +145,7 @@ python test_runner.py --quick
 python test_runner.py --standard
 
 # Full test suite with edge cases
-Fix
+python test_runner.py --full
 ```
 
 **Expected output:**
@@ -95,9 +166,13 @@ Fix
 🎉 SUCCESS: 63/67 tools tested successfully!
 ```
 
-## Getting Started
+[⬆️ Back to Table of Contents](#-table-of-contents)
 
-### Installation Requirements
+---
+
+## 📦 Getting Started
+
+### 📋 Installation Requirements
 
 * **Python 3.10+** – required runtime
 * **SQLite 3.45.0+** – with JSONB support (current: 3.50.2)
@@ -114,7 +189,7 @@ Fix
 * **JSON formatting**: Always use valid JSON with double quotes
 * **Complex queries**: Use parameter binding for advanced queries
 
-### Quick Start (Python)
+### 🐍 Quick Start (Python)
 
 ```bash
 # Auto-detect project root (default)
@@ -130,7 +205,7 @@ python start_sqlite_mcp.py --db-path /path/to/database.db
 python start_sqlite_mcp.py --db-path :memory:
 ```
 
-### MCP Client Configuration
+### ⚙️ MCP Client Configuration
 
 **Local Python:**
 
@@ -166,7 +241,7 @@ python start_sqlite_mcp.py --db-path :memory:
 }
 ```
 
-### Docker Hub Deployment
+### 🐳 Docker Hub Deployment
 
 Available on Docker Hub at [`writenotenow/sqlite-mcp-server`](https://hub.docker.com/r/writenotenow/sqlite-mcp-server).
 
@@ -178,7 +253,11 @@ docker pull writenotenow/sqlite-mcp-server:latest
 docker pull writenotenow/sqlite-mcp-server:v2.4.0
 ```
 
-## Advanced Text Processing
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 📝 Advanced Text Processing
 
 The SQLite MCP Server v2.4.0 includes a comprehensive text processing toolkit with 8 specialized functions for advanced text analysis, pattern matching, and data cleaning. This brings the total server capabilities to **67 tools** for complete database and text processing operations.
 
@@ -276,7 +355,11 @@ The SQLite MCP Server v2.4.0 includes a comprehensive text processing toolkit wi
 7. **`advanced_search`**: Multi-method search combining exact, fuzzy, regex, word boundary, and phonetic matching
 8. **`text_validation`**: Validate text against common patterns (email, phone, URL, credit card, etc.)
 
-## Statistical Analysis Library
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 📈 Statistical Analysis Library
 
 The SQLite MCP Server v2.4.0 includes a comprehensive statistical analysis library with 8 specialized functions for data analysis and business intelligence.
 
@@ -345,7 +428,11 @@ moving_averages({
 })
 ```
 
-## Using Full-Text Search
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🔍 Full-Text Search (FTS5)
 
 The SQLite MCP Server provides comprehensive full-text search capabilities through its integrated FTS5 extension with dedicated management tools.
 
@@ -426,7 +513,11 @@ ORDER BY
 LIMIT 10;
 ```
 
-## Backup & Restore Operations
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 💾 Backup & Restore Operations
 
 The SQLite MCP Server provides enterprise-grade backup and restore capabilities using SQLite's native backup API for atomic, consistent operations.
 
@@ -466,7 +557,11 @@ restore_database({
 - **Atomic Operations**: Uses SQLite backup API for consistent, reliable operations
 - **Directory Creation**: Automatically creates backup directories as needed
 
-## Advanced PRAGMA Operations
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## ⚙️ Advanced PRAGMA Operations
 
 The SQLite MCP Server provides comprehensive PRAGMA management tools for database configuration, optimization, and introspection.
 
@@ -527,7 +622,11 @@ pragma_compile_options()
 - **Debugging**: compile_options, database_list, table_info
 - **And many more** - supports all SQLite PRAGMA commands
 
-## Components
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 📊 Components
 
 ### Resources
 
@@ -690,7 +789,11 @@ The server now automatically enables foreign key constraints for all database co
 - **Improved Data Integrity**: Prevents orphaned records and maintains referential integrity
 - **Special Query Handling**: Proper handling of PRAGMA foreign_keys queries
 
-## Best Practices for Using SQLite MCP
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## ✅ Best Practices for Using SQLite MCP
 
 ### Standard Query Workflow
 
@@ -828,7 +931,11 @@ describe_table({
 })
 ```
 
-## Troubleshooting
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🔧 Troubleshooting
 
 ### JSONB-Specific Troubleshooting
 
@@ -890,7 +997,11 @@ If you encounter JSON-related errors:
    - Use parameter binding for complex JSON data
    - Check for proper escaping in JSON strings
 
-## Database Configuration
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🗄️ Database Configuration
 
 - **Auto-creates** `sqlite_mcp.db` in your project root if none exists because **MCP operations require persistent storage** between tool calls
 - **Connects to existing databases** - works with any SQLite file you specify
@@ -903,7 +1014,11 @@ If you encounter JSON-related errors:
 - **Existing databases** - Use `--db-path` to connect to any SQLite database
 - **`:memory:`** - Temporary database for testing (data not persisted)
 
-## Virtual Table Management
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 📊 Virtual Table Management
 
 The SQLite MCP Server provides comprehensive virtual table management capabilities, supporting multiple virtual table types for specialized data access patterns and performance optimization.
 
@@ -1038,7 +1153,11 @@ drop_virtual_table(
 - **Series Tables**: Memory-efficient sequence generation
 - **Comprehensive Management**: Centralized virtual table lifecycle control
 
-## Semantic/Vector Search
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🧠 Semantic/Vector Search
 
 The SQLite MCP Server provides comprehensive semantic search capabilities, enabling AI-native applications with embedding storage, similarity search, and hybrid keyword+semantic ranking. This makes it perfect for recommendation systems, question-answering, and content discovery.
 
@@ -1218,7 +1337,11 @@ embedding = model.encode("Your content").tolist()
 store_embedding(table_name="hf_embeddings", embedding=embedding, content="Your content")
 ```
 
-## SpatiaLite Geospatial Analytics
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🌍 SpatiaLite Geospatial Analytics
 
 The SQLite MCP Server provides enterprise-grade geospatial capabilities through SpatiaLite integration, transforming SQLite into a comprehensive GIS platform for location-based business intelligence and spatial data analysis.
 
@@ -1419,7 +1542,11 @@ spatial_analysis({
 })
 ```
 
-## Enhanced Virtual Tables
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 📋 Enhanced Virtual Tables
 
 The SQLite MCP Server provides intelligent data import capabilities with automatic schema detection, type inference, and seamless conversion of CSV and JSON files into queryable SQLite tables.
 
@@ -1521,7 +1648,11 @@ create_json_collection_table({
 SELECT user_id, event_type, metadata_browser FROM user_activity
 ```
 
-## Vector Index Optimization
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## ⚡ Vector Index Optimization
 
 The SQLite MCP Server provides enterprise-grade vector index optimization with Approximate Nearest Neighbor (ANN) search capabilities, transforming vector similarity search from O(n) linear to O(log n) sub-linear performance for massive datasets.
 
@@ -1615,7 +1746,11 @@ analyze_vector_index({"table_name": "document_embeddings"})
 rebuild_vector_index({"table_name": "document_embeddings"})
 ```
 
-## Intelligent MCP Resources & Prompts
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🤖 Intelligent MCP Resources & Prompts
 
 The SQLite MCP Server provides intelligent meta-awareness and guided workflows through advanced MCP Resources and Prompts, transforming it from a simple database interface into a self-aware, intelligent assistant.
 
@@ -1703,27 +1838,45 @@ MCP Prompts provide intelligent workflow automation, acting as "recipes" that gu
 
 ### Benefits of Resources & Prompts
 
-**Reduced Hallucination**: AI always has access to current database state through resources
+**Reduced Hallucination**: AI always has access to current database state through resources  
 **Improved Workflows**: Complex operations are guided by proven prompt recipes  
-**Meta-Awareness**: Server becomes self-aware of its own capabilities and limitations
-**Consistency**: Standardized approaches to common database operations
+**Meta-Awareness**: Server becomes self-aware of its own capabilities and limitations  
+**Consistency**: Standardized approaches to common database operations  
 **Efficiency**: Eliminates repetitive queries for metadata and schema information
 
-## Contributing
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🤝 Contributing
 
 We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to get started.
 
 Please note that this project is released with a [Code of Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to abide by its terms.
 
-## Security
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🔒 Security
 
 If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) for responsible disclosure.
 
-## Support
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 💬 Support
 
 - 📝 [Open an issue](https://github.com/neverinfamous/mcp_server_sqlite/issues) for bug reports or feature requests
 - 🌐 Visit memory-journal-mcp (https://github.com/neverinfamous/memory-journal-mcp)
 
-## License
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 📄 License
 
 This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details.
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
