@@ -57,6 +57,7 @@
 ### Project Information
 - [🤝 Contributing](#-contributing)
 - [🔒 Security](#-security)
+- [🔗 Additional Resources](#-additional-resources)
 - [💬 Support](#-support)
 - [📄 License](#-license)
 
@@ -1861,6 +1862,20 @@ Please note that this project is released with a [Code of Conduct](CODE_OF_CONDU
 ## 🔒 Security
 
 If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) for responsible disclosure.
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🔗 Additional Resources
+
+- **[Testing Guide](../tests/README.md)** - Comprehensive testing documentation
+- **[Contributing](../CONTRIBUTING.md)** - How to contribute to the project
+- **[Security Policy](../SECURITY.md)** - Security guidelines and reporting
+- **[Code of Conduct](../CODE_OF_CONDUCT.md)** - Community guidelines
+- **[Docker Hub](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)** - Container images
+- **[GitHub Releases](https://github.com/neverinfamous/sqlite-mcp-server/releases)** - Version history
+- **[Adamic Tech Blog](https://adamic.tech/)** - Project announcements and releases
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
