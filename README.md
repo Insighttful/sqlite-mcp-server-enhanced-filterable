@@ -10,6 +10,30 @@
 
 Transform SQLite into a powerful, AI-ready database engine with **67 specialized tools** for advanced analytics, text processing, vector search, geospatial operations, and intelligent workflow automation.
 
+---
+
+## 📋 Table of Contents
+
+### Quick Start
+- [✅ Quick Test - Verify Everything Works](#-quick-test---verify-everything-works)
+- [🚀 Quick Start](#-quick-start)
+- [🔥 Core Capabilities](#-core-capabilities)
+- [🏢 Enterprise Features](#-enterprise-features)
+
+### Configuration & Usage
+- [📚 MCP Client Configuration](#-mcp-client-configuration)
+- [🎨 Usage Examples](#-usage-examples)
+- [📊 Tool Categories](#-tool-categories)
+
+### Resources & Information
+- [🏆 Why Choose SQLite MCP Server?](#-why-choose-sqlite-mcp-server)
+- [📚 Complete Documentation](#-complete-documentation)
+- [🔗 Additional Resources](#-additional-resources)
+- [🚀 Quick Links](#-quick-links)
+- [📈 Project Stats](#-project-stats)
+
+---
+
 ## ✅ **Quick Test - Verify Everything Works**
 
 **NEW in v2.4.0: Test all 67 tools in 30 seconds!**
@@ -42,6 +66,8 @@ python test_runner.py --full
 ✅ Text Processing (8/8 passed)
 🎉 SUCCESS: 63/67 tools tested successfully!
 ```
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
 
 ## 🚀 **Quick Start**
 
@@ -93,6 +119,8 @@ python test_runner.py --quick
 - 🏗️ **Virtual Tables** - Smart CSV/JSON import with automatic type inference
 - ⚙️ **Advanced PRAGMA** - Complete SQLite configuration and optimization
 
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
 ## 📚 **MCP Client Configuration**
 
 ### **Claude Desktop**
@@ -118,6 +146,8 @@ python test_runner.py --quick
   }
 }
 ```
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
 
 ## 🎨 **Usage Examples**
 
@@ -147,6 +177,8 @@ docker run -i --rm \
   --db-path /workspace/dev.db
 ```
 
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
 ## 📊 **Tool Categories**
 
 The SQLite MCP Server provides **67 specialized tools** across **13 categories**:
@@ -167,6 +199,8 @@ The SQLite MCP Server provides **67 specialized tools** across **13 categories**
 | **Vector Optimization** | 4 | ANN search, clustering, performance |
 | **MCP Resources/Prompts** | 4 | Meta-awareness, guided workflows |
 
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
 ## 🏆 **Why Choose SQLite MCP Server?**
 
 ✅ **Instantly Testable** - Validate all 67 tools in 30 seconds  
@@ -175,7 +209,9 @@ The SQLite MCP Server provides **67 specialized tools** across **13 categories**
 ✅ **Comprehensive** - Everything you need in one package  
 ✅ **Docker Ready** - Containerized for easy deployment  
 ✅ **Well Documented** - Complete guides and examples  
-✅ **Active Development** - Regular updates and improvements  
+✅ **Active Development** - Regular updates and improvements
+
+[⬆️ Back to Table of Contents](#-table-of-contents)  
 
 ## 📚 **Complete Documentation**
 
@@ -189,6 +225,8 @@ Comprehensive documentation including:
 - **Best practices** - Query patterns, troubleshooting, workflows
 - **API reference** - Complete tool schemas and parameters
 
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
 ## 🔗 **Additional Resources**
 
 - **[Testing Guide](./tests/README.md)** - Comprehensive testing documentation
@@ -197,6 +235,9 @@ Comprehensive documentation including:
 - **[Code of Conduct](./CODE_OF_CONDUCT.md)** - Community guidelines
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)** - Container images
 - **[GitHub Releases](https://github.com/neverinfamous/sqlite-mcp-server/releases)** - Version history
+- **[Adamic Tech Blog](https://adamic.tech/)** - Project announcements and releases
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
 
 ## 🚀 **Quick Links**
 
@@ -208,6 +249,8 @@ Comprehensive documentation including:
 | **View Full Docs** | [docs/FULL-README.md](./docs/FULL-README.md) |
 | **Report Issues** | [GitHub Issues](https://github.com/neverinfamous/sqlite-mcp-server/issues) |
 
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
 ## 📈 **Project Stats**
 
 - **67 Tools** across 13 categories
@@ -216,3 +259,5 @@ Comprehensive documentation including:
 - **Docker images** for amd64 and arm64
 - **Enterprise testing** with comprehensive validation
 - **Active development** with regular updates
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
