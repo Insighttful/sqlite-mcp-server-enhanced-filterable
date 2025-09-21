@@ -16,7 +16,8 @@ class DiagnosticsService:
             is_valid, normalized_json = validate_json(json_str, auto_normalize=True)
             
             if is_valid:
-                parsed = json.loads(normalized_json)
+                import json as json_module
+                parsed = json_module.loads(normalized_json)
                 result = {
                     'valid': True,
                     'parsed': parsed,
@@ -36,8 +37,9 @@ class DiagnosticsService:
             else:
                 # Try to parse the original to get a more specific error
                 try:
-                    json.loads(json_str)
-                except json.JSONDecodeError as e:
+                    import json as json_module
+                    json_module.loads(json_str)
+                except json_module.JSONDecodeError as e:
                     return {
                         'valid': False,
                         'normalized': False,
