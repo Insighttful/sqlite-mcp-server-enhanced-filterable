@@ -432,22 +432,16 @@ class EnhancedSqliteDatabase:
                         # This is a simplified approach - a more robust approach would use SQL parsing
                         try:
                             # For known queries we can modify them to use jsonb()
+                            # Note: This is legacy code for memory_journal compatibility
                             if (
                                 ('INSERT INTO memory_journal' in query or 'UPDATE memory_journal SET' in query) and 
                                 params and 
-                                'metadata' in params
+                                len(params) > 0 and
+                                'metadata = ?' in query
                             ):
-                                # Check if metadata is valid JSON
-                                if params['metadata']:
-                                    try:
-                                        validate_json(params['metadata'])
-                                        
-                                        # Convert to JSONB directly in the query
-                                        if 'jsonb(?)' not in query:
-                                            query = query.replace('metadata = ?', 'metadata = jsonb(?)')
-                                    except Exception as e:
-                                        logger.warning(f"Invalid JSON in metadata parameter: {e}")
-                                        self.json_logger.log_error(e, {"query": query, "metadata": params['metadata']})
+                                # Convert to JSONB directly in the query for better performance
+                                if 'jsonb(?)' not in query:
+                                    query = query.replace('metadata = ?', 'metadata = jsonb(?)')
                         except Exception as e:
                             logger.warning(f"Failed to process JSONB conversion: {e}")
                 
@@ -701,7 +695,7 @@ class EnhancedSqliteDatabase:
                     SET {column_name} = ? 
                     WHERE rowid = ?
                     """
-                    self._execute_query(update_query, (repl['new'], repl['rowid']))
+                    self._execute_query(update_query, [repl['new'], repl['rowid']])
                 
                 output += f"\n✅ Successfully updated {len(replacements)} rows"
             
@@ -1153,7 +1147,7 @@ class EnhancedSqliteDatabase:
                     SET {column_name} = ? 
                     WHERE {column_name} = ?
                     """
-                    self._execute_query(update_query, (norm['normalized'], norm['original']))
+                    self._execute_query(update_query, [norm['normalized'], norm['original']])
                 
                 output += f"\n✅ Successfully normalized {len(normalizations)} rows"
             
@@ -1815,7 +1809,12 @@ async def main(db_path: str = "sqlite_mcp.db"):
                 inputSchema={
                     "type": "object",
                     "properties": {
-                        "query": {"type": "string", "description": "SELECT SQL query to execute"},
+                        "query": {"type": "string", "description": "SELECT SQL query with ? placeholders for parameters"},
+                        "params": {
+                            "type": "array",
+                            "description": "Optional parameters to bind to query placeholders",
+                            "items": {"type": ["string", "number", "boolean", "null"]}
+                        }
                     },
                     "required": ["query"],
                 },
@@ -1826,7 +1825,12 @@ async def main(db_path: str = "sqlite_mcp.db"):
                 inputSchema={
                     "type": "object",
                     "properties": {
-                        "query": {"type": "string", "description": "SQL query to execute"},
+                        "query": {"type": "string", "description": "SQL query with ? placeholders for parameters"},
+                        "params": {
+                            "type": "array",
+                            "description": "Optional parameters to bind to query placeholders",
+                            "items": {"type": ["string", "number", "boolean", "null"]}
+                        }
                     },
                     "required": ["query"],
                 },
@@ -1837,7 +1841,12 @@ async def main(db_path: str = "sqlite_mcp.db"):
                 inputSchema={
                     "type": "object",
                     "properties": {
-                        "query": {"type": "string", "description": "CREATE TABLE SQL statement"},
+                        "query": {"type": "string", "description": "CREATE TABLE SQL statement with ? placeholders for parameters"},
+                        "params": {
+                            "type": "array",
+                            "description": "Optional parameters to bind to query placeholders",
+                            "items": {"type": ["string", "number", "boolean", "null"]}
+                        }
                     },
                     "required": ["query"],
                 },
@@ -6463,22 +6472,28 @@ The sample mean is {'significantly different from' if significant else 'not sign
             if name == "read_query":
                 if not arguments["query"].strip().upper().startswith("SELECT"):
                     raise ValueError("Only SELECT queries are allowed for read_query")
-                    
-                results = db._execute_query(arguments["query"])
+                
+                # Get optional parameters for binding
+                params = arguments.get("params")
+                results = db._execute_query(arguments["query"], params)
                 return [types.TextContent(type="text", text=str(results))]
 
             elif name == "write_query":
                 if arguments["query"].strip().upper().startswith("SELECT"):
                     raise ValueError("SELECT queries are not allowed for write_query")
-                    
-                results = db._execute_query(arguments["query"])
+                
+                # Get optional parameters for binding
+                params = arguments.get("params")
+                results = db._execute_query(arguments["query"], params)
                 return [types.TextContent(type="text", text=str(results))]
 
             elif name == "create_table":
                 if not arguments["query"].strip().upper().startswith("CREATE TABLE"):
                     raise ValueError("Only CREATE TABLE statements are allowed")
-                    
-                db._execute_query(arguments["query"])
+                
+                # Get optional parameters for binding
+                params = arguments.get("params")
+                db._execute_query(arguments["query"], params)
                 return [types.TextContent(type="text", text="Table created successfully")]
 
             # Text Processing Tools

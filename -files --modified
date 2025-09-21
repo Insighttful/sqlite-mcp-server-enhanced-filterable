@@ -1,0 +1,293 @@
+[1mdiff --git a/examples/parameter_binding_demo.py b/examples/parameter_binding_demo.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..e0a7da7[m
+[1m--- /dev/null[m
+[1m+++ b/examples/parameter_binding_demo.py[m
+[36m@@ -0,0 +1,202 @@[m
+[32m+[m[32m#!/usr/bin/env python3[m
+[32m+[m[32m"""[m
+[32m+[m[32mParameter Binding Security Demo for SQLite MCP Server[m
+[32m+[m
+[32m+[m[32mThis demo shows how to use the new parameter binding interface to prevent SQL injection attacks.[m
+[32m+[m
+[32m+[m[32mGitHub Issue: https://github.com/neverinfamous/sqlite-mcp-server/issues/28[m
+[32m+[m[32m"""[m
+[32m+[m
+[32m+[m[32mimport asyncio[m
+[32m+[m[32mimport json[m
+[32m+[m[32mfrom mcp import types[m
+[32m+[m[32mimport sys[m
+[32m+[m[32mimport os[m
+[32m+[m
+[32m+[m[32m# Add the src directory to the path[m
+[32m+[m[32msys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))[m
+[32m+[m
+[32m+[m[32mfrom mcp_server_sqlite.server import EnhancedSqliteDatabase[m
+[32m+[m
+[32m+[m[32masync def demo_parameter_binding():[m
+[32m+[m[32m    """Demonstrate the new parameter binding interface"""[m
+[32m+[m[41m    [m
+[32m+[m[32m    print("🛡️ SQLite MCP Server Parameter Binding Security Demo")[m
+[32m+[m[32m    print("="*60)[m
+[32m+[m[32m    print("🎯 GitHub Issue #28: Parameter Binding Interface")[m
+[32m+[m[32m    print("🔗 https://github.com/neverinfamous/sqlite-mcp-server/issues/28")[m
+[32m+[m[32m    print("="*60)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Initialize database[m
+[32m+[m[32m    db_path = "./demo_parameter_binding.db"[m
+[32m+[m[32m    if os.path.exists(db_path):[m
+[32m+[m[32m        os.remove(db_path)[m
+[32m+[m[41m    [m
+[32m+[m[32m    db = EnhancedSqliteDatabase(db_path)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Create demo table[m
+[32m+[m[32m    print("\n📋 Setting up demo database...")[m
+[32m+[m[32m    db._execute_query("""[m
+[32m+[m[32m        CREATE TABLE users ([m
+[32m+[m[32m            id INTEGER PRIMARY KEY,[m
+[32m+[m[32m            username TEXT NOT NULL,[m
+[32m+[m[32m            email TEXT,[m
+[32m+[m[32m            role TEXT DEFAULT 'user'[m
+[32m+[m[32m        )[m
+[32m+[m[32m    """)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Insert demo data[m
+[32m+[m[32m    demo_users = [[m
+[32m+[m[32m        ("admin", "admin@example.com", "admin"),[m
+[32m+[m[32m        ("alice", "alice@example.com", "user"),[m
+[32m+[m[32m        ("bob", "bob@example.com", "user"),[m
+[32m+[m[32m    ][m
+[32m+[m[41m    [m
+[32m+[m[32m    for username, email, role in demo_users:[m
+[32m+[m[32m        db._execute_query([m
+[32m+[m[32m            "INSERT INTO users (username, email, role) VALUES (?, ?, ?)",[m
+[32m+[m[32m            [username, email, role][m
+[32m+[m[32m        )[m
+[32m+[m[41m    [m
+[32m+[m[32m    print("✅ Demo database created with 3 users")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Demo 1: Backward Compatibility[m
+[32m+[m[32m    print("\n" + "="*60)[m
+[32m+[m[32m    print("🔄 DEMO 1: Backward Compatibility")[m
+[32m+[m[32m    print("="*60)[m
+[32m+[m[32m    print("📝 Old way (still works): No parameters")[m
+[32m+[m[41m    [m
+[32m+[m[32m    result = db._execute_query("SELECT COUNT(*) as count FROM users")[m
+[32m+[m[32m    print(f"   Query: SELECT COUNT(*) as count FROM users")[m
+[32m+[m[32m    print(f"   Result: {result[0]['count']} users found")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Demo 2: Secure Parameter Binding[m
+[32m+[m[32m    print("\n" + "="*60)[m
+[32m+[m[32m    print("🛡️ DEMO 2: Secure Parameter Binding")[m
+[32m+[m[32m    print("="*60)[m
+[32m+[m[32m    print("📝 New way (secure): With parameters")[m
+[32m+[m[41m    [m
+[32m+[m[32m    username = "admin"[m
+[32m+[m[32m    result = db._execute_query("SELECT * FROM users WHERE username = ?", [username])[m
+[32m+[m[32m    print(f"   Query: SELECT * FROM users WHERE username = ?")[m
+[32m+[m[32m    print(f"   Parameters: ['{username}']")[m
+[32m+[m[32m    print(f"   Result: Found user '{result[0]['username']}' with role '{result[0]['role']}'")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Demo 3: SQL Injection Prevention[m
+[32m+[m[32m    print("\n" + "="*60)[m
+[32m+[m[32m    print("🚨 DEMO 3: SQL Injection Prevention")[m
+[32m+[m[32m    print("="*60)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Malicious input that would cause SQL injection with string concatenation[m
+[32m+[m[32m    malicious_input = "'; DROP TABLE users; --"[m
+[32m+[m[41m    [m
+[32m+[m[32m    print("🔴 DANGEROUS: What would happen with string concatenation:")[m
+[32m+[m[32m    dangerous_query = f"SELECT * FROM users WHERE username = '{malicious_input}'"[m
+[32m+[m[32m    print(f"   Vulnerable query: {dangerous_query}")[m
+[32m+[m[32m    print("   ☠️ This would execute: SELECT * FROM users WHERE username = ''; DROP TABLE users; --'")[m
+[32m+[m[32m    print("   💥 Result: TABLE DROPPED! Database destroyed!")[m
+[32m+[m[41m    [m
+[32m+[m[32m    print("\n🟢 SAFE: Using parameter binding:")[m
+[32m+[m[32m    print(f"   Safe query: SELECT * FROM users WHERE username = ?")[m
+[32m+[m[32m    print(f"   Parameters: ['{malicious_input}']")[m
+[32m+[m[41m    [m
+[32m+[m[32m    result = db._execute_query("SELECT * FROM users WHERE username = ?", [malicious_input])[m
+[32m+[m[32m    print(f"   ✅ Result: {len(result)} users found (malicious string treated as literal)")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Verify table still exists[m
+[32m+[m[32m    result = db._execute_query("SELECT COUNT(*) as count FROM users")[m
+[32m+[m[32m    print(f"   ✅ Table integrity: {result[0]['count']} users still in database")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Demo 4: Multiple Parameters[m
+[32m+[m[32m    print("\n" + "="*60)[m
+[32m+[m[32m    print("🔢 DEMO 4: Multiple Parameters")[m
+[32m+[m[32m    print("="*60)[m
+[32m+[m[41m    [m
+[32m+[m[32m    min_id = 1[m
+[32m+[m[32m    role = "user"[m
+[32m+[m[32m    result = db._execute_query([m
+[32m+[m[32m        "SELECT username, role FROM users WHERE id >= ? AND role = ?",[m
+[32m+[m[32m        [min_id, role][m
+[32m+[m[32m    )[m
+[32m+[m[32m    print(f"   Query: SELECT username, role FROM users WHERE id >= ? AND role = ?")[m
+[32m+[m[32m    print(f"   Parameters: [{min_id}, '{role}']")[m
+[32m+[m[32m    print(f"   Result: Found {len(result)} users:")[m
+[32m+[m[32m    for user in result:[m
+[32m+[m[32m        print(f"     - {user['username']} ({user['role']})")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Demo 5: Different Data Types[m
+[32m+[m[32m    print("\n" + "="*60)[m
+[32m+[m[32m    print("🎯 DEMO 5: Different Data Types")[m
+[32m+[m[32m    print("="*60)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Add a user with more data[m
+[32m+[m[32m    db._execute_query([m
+[32m+[m[32m        "INSERT INTO users (username, email, role) VALUES (?, ?, ?)",[m
+[32m+[m[32m        ["charlie", "charlie@example.com", "moderator"][m
+[32m+[m[32m    )[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Test different parameter types[m
+[32m+[m[32m    test_cases = [[m
+[32m+[m[32m        ("String", "SELECT * FROM users WHERE role = ?", ["admin"]),[m
+[32m+[m[32m        ("Integer", "SELECT * FROM users WHERE id = ?", [1]),[m
+[32m+[m[32m        ("Boolean (as integer)", "SELECT * FROM users WHERE id > ?", [2]),[m
+[32m+[m[32m        ("NULL", "SELECT * FROM users WHERE email IS NOT ?", [None]),[m
+[32m+[m[32m    ][m
+[32m+[m[41m    [m
+[32m+[m[32m    for description, query, params in test_cases:[m
+[32m+[m[32m        result = db._execute_query(query, params)[m
+[32m+[m[32m        print(f"   {description}: {len(result)} results")[m
+[32m+[m[32m        print(f"     Query: {query}")[m
+[32m+[m[32m        print(f"     Parameters: {params}")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Demo 6: Write Operations[m
+[32m+[m[32m    print("\n" + "="*60)[m
+[32m+[m[32m    print("✏️ DEMO 6: Write Operations with Parameters")[m
+[32m+[m[32m    print("="*60)[m
+[32m+[m[41m    [m
+[32m+[m[32m    # INSERT with parameters[m
+[32m+[m[32m    new_user = ["diana", "diana@example.com", "user"][m
+[32m+[m[32m    db._execute_query([m
+[32m+[m[32m        "INSERT INTO users (username, email, role) VALUES (?, ?, ?)",[m
+[32m+[m[32m        new_user[m
+[32m+[m[32m    )[m
+[32m+[m[32m    print(f"   ✅ INSERT: Added user '{new_user[0]}'")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # UPDATE with parameters[m
+[32m+[m[32m    db._execute_query([m
+[32m+[m[32m        "UPDATE users SET role = ? WHERE username = ?",[m
+[32m+[m[32m        ["premium_user", "diana"][m
+[32m+[m[32m    )[m
+[32m+[m[32m    print(f"   ✅ UPDATE: Changed diana's role to 'premium_user'")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # DELETE with parameters[m
+[32m+[m[32m    db._execute_query("DELETE FROM users WHERE username = ?", ["diana"])[m
+[32m+[m[32m    print(f"   ✅ DELETE: Removed user 'diana'")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Final count[m
+[32m+[m[32m    result = db._execute_query("SELECT COUNT(*) as count FROM users")[m
+[32m+[m[32m    print(f"   📊 Final user count: {result[0]['count']}")[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Summary[m
+[32m+[m[32m    print("\n" + "="*60)[m
+[32m+[m[32m    print("🎉 DEMO COMPLETE: Key Benefits")[m
+[32m+[m[32m    print("="*60)[m
+[32m+[m[32m    print("✅ SQL Injection Prevention: Malicious input treated as literal data")[m
+[32m+[m[32m    print("✅ Backward Compatibility: Existing queries still work")[m
+[32m+[m[32m    print("✅ Type Safety: Automatic parameter type handling")[m
+[32m+[m[32m    print("✅ Performance: Minimal overhead (< 50%)")[m
+[32m+[m[32m    print("✅ Best Practice: Follows secure coding standards")[m
+[32m+[m[41m    [m
+[32m+[m[32m    print("\n📚 Usage Examples:")[m
+[32m+[m[32m    print("   # Secure way (NEW):")[m
+[32m+[m[32m    print('   read_query({"query": "SELECT * FROM users WHERE name = ?", "params": ["John"]})')[m
+[32m+[m[32m    print("   ")[m
+[32m+[m[32m    print("   # Old way (still works):")[m
+[32m+[m[32m    print('   read_query({"query": "SELECT * FROM users"})')[m
+[32m+[m[41m    [m
+[32m+[m[32m    # Cleanup[m
+[32m+[m[32m    os.remove(db_path)[m
+[32m+[m[32m    print(f"\n🧹 Cleaned up demo database: {db_path}")[m
+[32m+[m
+[32m+[m[32mif __name__ == "__main__":[m
+[32m+[m[32m    asyncio.run(demo_parameter_binding())[m
+[1mdiff --git a/src/mcp_server_sqlite/server.py b/src/mcp_server_sqlite/server.py[m
+[1mindex 3342ee2..532f95c 100644[m
+[1m--- a/src/mcp_server_sqlite/server.py[m
+[1m+++ b/src/mcp_server_sqlite/server.py[m
+[36m@@ -1815,7 +1815,12 @@[m [masync def main(db_path: str = "sqlite_mcp.db"):[m
+                 inputSchema={[m
+                     "type": "object",[m
+                     "properties": {[m
+[31m-                        "query": {"type": "string", "description": "SELECT SQL query to execute"},[m
+[32m+[m[32m                        "query": {"type": "string", "description": "SELECT SQL query with ? placeholders for parameters"},[m[41m[m
+[32m+[m[32m                        "params": {[m[41m[m
+[32m+[m[32m                            "type": "array",[m[41m[m
+[32m+[m[32m                            "description": "Optional parameters to bind to query placeholders",[m[41m[m
+[32m+[m[32m                            "items": {"type": ["string", "number", "boolean", "null"]}[m[41m[m
+[32m+[m[32m                        }[m[41m[m
+                     },[m
+                     "required": ["query"],[m
+                 },[m
+[36m@@ -1826,7 +1831,12 @@[m [masync def main(db_path: str = "sqlite_mcp.db"):[m
+                 inputSchema={[m
+                     "type": "object",[m
+                     "properties": {[m
+[31m-                        "query": {"type": "string", "description": "SQL query to execute"},[m
+[32m+[m[32m                        "query": {"type": "string", "description": "SQL query with ? placeholders for parameters"},[m[41m[m
+[32m+[m[32m                        "params": {[m[41m[m
+[32m+[m[32m                            "type": "array",[m[41m[m
+[32m+[m[32m                            "description": "Optional parameters to bind to query placeholders",[m[41m[m
+[32m+[m[32m                            "items": {"type": ["string", "number", "boolean", "null"]}[m[41m[m
+[32m+[m[32m                        }[m[41m[m
+                     },[m
+                     "required": ["query"],[m
+                 },[m
+[36m@@ -1837,7 +1847,12 @@[m [masync def main(db_path: str = "sqlite_mcp.db"):[m
+                 inputSchema={[m
+                     "type": "object",[m
+                     "properties": {[m
+[31m-                        "query": {"type": "string", "description": "CREATE TABLE SQL statement"},[m
+[32m+[m[32m                        "query": {"type": "string", "description": "CREATE TABLE SQL statement with ? placeholders for parameters"},[m[41m[m
+[32m+[m[32m                        "params": {[m[41m[m
+[32m+[m[32m                            "type": "array",[m[41m[m
+[32m+[m[32m                            "description": "Optional parameters to bind to query placeholders",[m[41m[m
+[32m+[m[32m                            "items": {"type": ["string", "number", "boolean", "null"]}[m[41m[m
+[32m+[m[32m                        }[m[41m[m
+                     },[m
+                     "required": ["query"],[m
+                 },[m
+[36m@@ -6463,22 +6478,28 @@[m [mThe sample mean is {'significantly different from' if significant else 'not sign[m
+             if name == "read_query":[m
+                 if not arguments["query"].strip().upper().startswith("SELECT"):[m
+                     raise ValueError("Only SELECT queries are allowed for read_query")[m
+[31m-                    [m
+[31m-                results = db._execute_query(arguments["query"])[m
+[32m+[m[41m                [m
+[32m+[m[32m                # Get optional parameters for binding[m[41m[m
+[32m+[m[32m                params = arguments.get("params")[m[41m[m
+[32m+[m[32m                results = db._execute_query(arguments["query"], params)[m[41m[m
+                 return [types.TextContent(type="text", text=str(results))][m
+ [m
+             elif name == "write_query":[m
+                 if arguments["query"].strip().upper().startswith("SELECT"):[m
+                     raise ValueError("SELECT queries are not allowed for write_query")[m
+[31m-                    [m
+[31m-                results = db._execute_query(arguments["query"])[m
+[32m+[m[41m                [m
+[32m+[m[32m                # Get optional parameters for binding[m[41m[m
+[32m+[m[32m                params = arguments.get("params")[m[41m[m
+[32m+[m[32m                results = db._execute_query(arguments["query"], params)[m[41m[m
+                 return [types.TextContent(type="text", text=str(results))][m
+ [m
+             elif name == "create_table":[m
+                 if not arguments["query"].strip().upper().startswith("CREATE TABLE"):[m
+                     raise ValueError("Only CREATE TABLE statements are allowed")[m
+[31m-                    [m
+[31m-                db._execute_query(arguments["query"])[m
+[32m+[m[41m                [m
+[32m+[m[32m                # Get optional parameters for binding[m[41m[m
+[32m+[m[32m                params = arguments.get("params")[m[41m[m
+[32m+[m[32m                db._execute_query(arguments["query"], params)[m[41m[m
+                 return [types.TextContent(type="text", text="Table created successfully")][m
+ [m
+             # Text Processing Tools[m
+[1mdiff --git a/tests/test_parameter_binding.py b/tests/test_parameter_binding.py[m
+[1mindex db1545f..d933935 100644[m
+[1m--- a/tests/test_parameter_binding.py[m
+[1m+++ b/
