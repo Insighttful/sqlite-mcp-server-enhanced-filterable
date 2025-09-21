@@ -1,6 +1,6 @@
 """Diagnostic utilities for SQLite MCP Server"""
 import json as json_module
-from .jsonb_utils import validate_json, convert_to_jsonb, convert_from_jsonb
+from .jsonb_utils import validate_json as validate_json_util, convert_to_jsonb, convert_from_jsonb
 
 class DiagnosticsService:
     """Provide diagnostic services for SQLite operations"""
@@ -13,7 +13,7 @@ class DiagnosticsService:
         """Validate JSON string with auto-normalization and provide detailed feedback"""
         try:
             # Use the enhanced validate_json function with auto-normalization
-            is_valid, normalized_json = validate_json(json_str, auto_normalize=True)
+            is_valid, normalized_json = validate_json_util(json_str, auto_normalize=True)
             
             if is_valid:
                 parsed = json_module.loads(normalized_json)
