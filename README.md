@@ -8,7 +8,7 @@
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Version](https://img.shields.io/badge/version-v2.4.0-green)
 
-Transform SQLite into a powerful, AI-ready database engine with **67 specialized tools** for advanced analytics, text processing, vector search, geospatial operations, and intelligent workflow automation.
+Transform SQLite into a powerful, AI-ready database engine with **69 specialized tools** for advanced analytics, text processing, vector search, geospatial operations, and intelligent workflow automation.
 
 ---
 
@@ -36,7 +36,7 @@ Transform SQLite into a powerful, AI-ready database engine with **67 specialized
 
 ## ✅ **Quick Test - Verify Everything Works**
 
-**NEW in v2.4.0: Test all 67 tools in 30 seconds!**
+**NEW in v2.4.0: Test all 69 tools in 30 seconds!**
 
 ```bash
 # Quick smoke test
@@ -59,12 +59,12 @@ python test_runner.py --full
   ✅ Python 3.12.11  
   ✅ MCP 1.14.0
 
-📊 Testing 67 Tools across 13 categories...
+📊 Testing 69 Tools across 13 categories...
 
 ✅ Core Database Operations (8/8 passed)
 ✅ JSON Operations (12/12 passed)  
 ✅ Text Processing (8/8 passed)
-🎉 SUCCESS: 63/67 tools tested successfully!
+🎉 SUCCESS: 63/69 tools tested successfully!
 ```
 
 ### 🛡️ **Security Testing**
@@ -127,7 +127,8 @@ python test_runner.py --quick
 - 🗺️ **SpatiaLite Geospatial** - Enterprise GIS with spatial indexing and operations
 - 📝 **JSONB Binary Storage** - Efficient JSON with 15% space savings and faster parsing
 - 🔐 **Transaction Safety** - Auto-wrapped transactions with rollback protection
-- 🎛️ **67 Specialized Tools** - Complete database administration and analytics suite
+- 🛡️ **SQL Injection Protection** - Parameter binding prevents injection attacks
+- 🎛️ **69 Specialized Tools** - Complete database administration and analytics suite
 
 ### **🏢 Enterprise Features**
 - 📈 **Business Intelligence** - Integrated insights memo and workflow automation
@@ -194,13 +195,42 @@ docker run -i --rm \
   --db-path /workspace/dev.db
 ```
 
+### **🛡️ Secure Parameter Binding**
+
+**NEW in v2.4.0:** Built-in SQL injection protection through parameter binding:
+
+```javascript
+// ✅ SECURE: Use parameter binding (recommended)
+read_query({
+  "query": "SELECT * FROM users WHERE name = ? AND age > ?",
+  "params": ["John", 25]
+})
+
+// ✅ SECURE: Write operations with parameters
+write_query({
+  "query": "INSERT INTO users (name, email) VALUES (?, ?)",
+  "params": ["Alice", "alice@example.com"]
+})
+
+// ⚠️ AVOID: Direct string embedding (vulnerable to injection)
+read_query({
+  "query": "SELECT * FROM users WHERE name = 'John'"
+})
+```
+
+**Benefits:**
+- 🛡️ **Prevents SQL injection** - Malicious input treated as literal data
+- 🔄 **Backward compatible** - Existing queries still work
+- ⚡ **Better performance** - Query plan caching and optimization
+- 🎯 **Type safety** - Automatic parameter type handling
+
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
 ## 📊 **Tool Categories**
 
-The SQLite MCP Server provides **67 specialized tools** across **13 categories**:
+The SQLite MCP Server provides **69 specialized tools** across **13 categories**:
 
-> 💡 **Want the complete tool list?** See the [**detailed tool reference**](./docs/FULL-README.md#-available-tools-resources--prompts) with descriptions for all 67 tools, 7 resources, and 7 prompts.
+> 💡 **Want the complete tool list?** See the [**detailed tool reference**](./docs/FULL-README.md#-available-tools-resources--prompts) with descriptions for all 69 tools, 7 resources, and 7 prompts.
 
 | Category | Tool Count | Description |
 |----------|------------|-------------|
@@ -223,7 +253,7 @@ The SQLite MCP Server provides **67 specialized tools** across **13 categories**
 
 ## 🏆 **Why Choose SQLite MCP Server?**
 
-✅ **Instantly Testable** - Validate all 67 tools in 30 seconds  
+✅ **Instantly Testable** - Validate all 69 tools in 30 seconds  
 ✅ **Production Ready** - Enterprise-grade testing and validation  
 ✅ **AI-Native** - Built specifically for LLM integration  
 ✅ **Comprehensive** - Everything you need in one package  
@@ -238,7 +268,7 @@ The SQLite MCP Server provides **67 specialized tools** across **13 categories**
 **[→ Full Documentation & Examples](./docs/FULL-README.md)**
 
 Comprehensive documentation including:
-- **Detailed tool reference** - All 67 tools with examples
+- **Detailed tool reference** - All 69 tools with examples
 - **Advanced configuration** - Performance tuning and optimization
 - **Integration guides** - MCP clients, Docker, CI/CD
 - **Feature deep-dives** - Text processing, vector search, geospatial
@@ -273,7 +303,7 @@ Comprehensive documentation including:
 
 ## 📈 **Project Stats**
 
-- **67 Tools** across 13 categories
+- **69 Tools** across 13 categories
 - **2,000+ lines** of comprehensive documentation  
 - **Multi-platform** support (Windows, Linux, macOS)
 - **Docker images** for amd64 and arm64

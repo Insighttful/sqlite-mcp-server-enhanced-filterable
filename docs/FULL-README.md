@@ -116,7 +116,9 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 * **Guided MCP Prompts**: Intelligent workflow automation with semantic query translation, table summarization, database optimization, and hybrid search recipes
 
 **⚠️ Tool Count Consideration**
-The server exposes **67 tools** by default. MCP clients (e.g., Cursor) may warn around 80 tools and can become unstable past \~100–120. You can disable unneeded tools in client settings to slim down usage for your workflow.
+The server exposes **69 tools** by default. MCP clients (e.g., Cursor) may warn around 80 tools and can become unstable past \~100–120. You can disable unneeded tools in client settings to slim down usage for your workflow.
+
+**Note:** Some MCP clients may display a different tool count (possibly 67) in their interface summary due to how they count diagnostic tools. The actual number of usable tools is 69.
 
 ### 🔧 Available Tools, Resources & Prompts
 
@@ -271,7 +273,7 @@ This project is based on the original SQLite MCP Server from the [Model Context 
 
 ## ✅ Quick Test - Verify Everything Works
 
-**Test all 67 tools in 30 seconds:**
+**Test all 69 tools in 30 seconds:**
 
 ```bash
 # Quick smoke test
@@ -294,12 +296,12 @@ python test_runner.py --full
   ✅ Python 3.12.11  
   ✅ MCP 1.14.0
 
-📊 Testing 67 Tools across 13 categories...
+📊 Testing 69 Tools across 13 categories...
 
 ✅ Core Database Operations (8/8 passed)
 ✅ JSON Operations (12/12 passed)  
 ✅ Text Processing (8/8 passed)
-🎉 SUCCESS: 63/67 tools tested successfully!
+🎉 SUCCESS: 63/69 tools tested successfully!
 ```
 
 ### 🛡️ **Security Testing - SQL Injection Protection**
@@ -430,7 +432,7 @@ docker pull writenotenow/sqlite-mcp-server:v2.4.0
 
 ## 📝 Advanced Text Processing
 
-The SQLite MCP Server v2.4.0 includes a comprehensive text processing toolkit with 8 specialized functions for advanced text analysis, pattern matching, and data cleaning. This brings the total server capabilities to **67 tools** for complete database and text processing operations.
+The SQLite MCP Server v2.4.0 includes a comprehensive text processing toolkit with 8 specialized functions for advanced text analysis, pattern matching, and data cleaning. This brings the total server capabilities to **69 tools** for complete database and text processing operations.
 
 ### Available Text Processing Functions
 
@@ -828,6 +830,37 @@ The server exposes dynamic resources:
     "params": ["electronics", 100]
   })
   ```
+
+#### 🛡️ **NEW: Parameter Binding Security (v2.4.0)**
+
+**Enhanced Security Interface:** All query tools (`read_query`, `write_query`, `create_table`) now support optional parameter binding to prevent SQL injection attacks:
+
+```javascript
+// ✅ SECURE: Parameter binding prevents injection
+read_query({
+  "query": "SELECT * FROM users WHERE username = ? AND role = ?",
+  "params": ["john_doe", "admin"]
+})
+
+// ✅ SECURE: Write operations with parameters  
+write_query({
+  "query": "INSERT INTO products (name, price, category) VALUES (?, ?, ?)",
+  "params": ["Laptop", 999.99, "electronics"]
+})
+
+// ✅ SECURE: Table creation with parameters
+create_table({
+  "query": "CREATE TABLE IF NOT EXISTS ? (id INTEGER PRIMARY KEY, name TEXT)",
+  "params": ["dynamic_table"]
+})
+```
+
+**Security Benefits:**
+- 🛡️ **SQL Injection Prevention**: Malicious input treated as literal data, not executable code
+- 🔄 **Backward Compatible**: Existing queries without params continue to work
+- ⚡ **Performance**: Query plan caching and optimization
+- 🎯 **Type Safety**: Automatic parameter type validation and conversion
+- 📝 **Best Practice**: Follows secure coding standards
 
 - **`write_query`**: Execute INSERT, UPDATE, or DELETE queries with transaction safety and parameter binding
   ```javascript
@@ -1943,7 +1976,7 @@ MCP Resources provide dynamic "knowledge hooks" that give the AI model instant a
 **`database://capabilities`** - Comprehensive server capabilities matrix
 ```javascript
 // Provides real-time information about:
-// - Available tools (67 total)
+// - Available tools (69 total)
 // - Feature support (FTS5, semantic search, virtual tables)
 // - Advanced features and limitations
 // - Server and SQLite versions

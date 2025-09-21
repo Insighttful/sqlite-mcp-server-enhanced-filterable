@@ -440,8 +440,8 @@ class EnhancedSqliteDatabase:
                                 'metadata = ?' in query
                             ):
                                 # Convert to JSONB directly in the query for better performance
-                                if 'jsonb(?)' not in query:
-                                    query = query.replace('metadata = ?', 'metadata = jsonb(?)')
+                                        if 'jsonb(?)' not in query:
+                                            query = query.replace('metadata = ?', 'metadata = jsonb(?)')
                         except Exception as e:
                             logger.warning(f"Failed to process JSONB conversion: {e}")
                 
@@ -1400,7 +1400,7 @@ async def main(db_path: str = "sqlite_mcp.db"):
             types.Resource(
                 uri=AnyUrl("database://capabilities"),
                 name="Server Capabilities",
-                description="Comprehensive server capabilities matrix including all 36 tools, features, and supported operations",
+                description="Comprehensive server capabilities matrix including all 74 tools, features, and supported operations",
                 mimeType="application/json",
             ),
             types.Resource(
@@ -1494,7 +1494,7 @@ async def main(db_path: str = "sqlite_mcp.db"):
                 capabilities = {
                     "server_version": "2.1.0",
                     "sqlite_version": db.version_info.get('version', 'Unknown'),
-                        "total_tools": 59,
+                        "total_tools": 74,
                     "semantic_search": True,
                     "full_text_search": True,
                     "virtual_tables": True,
@@ -3078,6 +3078,146 @@ async def main(db_path: str = "sqlite_mcp.db"):
                     "required": ["test_type", "table_name", "column_name"]
                 }
             ),
+            
+            # Text Processing Tools
+            types.Tool(
+                name="regex_extract",
+                description="Extract text using PCRE-style regular expressions",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table_name": {"type": "string", "description": "Name of the table"},
+                        "column_name": {"type": "string", "description": "Name of the column to search"},
+                        "pattern": {"type": "string", "description": "Regular expression pattern"},
+                        "flags": {"type": "string", "description": "Regex flags (i=ignore case, m=multiline, s=dotall)", "default": ""},
+                        "limit": {"type": "integer", "description": "Maximum number of results", "default": 100},
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
+                    },
+                    "required": ["table_name", "column_name", "pattern"]
+                }
+            ),
+            
+            types.Tool(
+                name="regex_replace",
+                description="Replace text using PCRE-style regular expressions",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table_name": {"type": "string", "description": "Name of the table"},
+                        "column_name": {"type": "string", "description": "Name of the column to modify"},
+                        "pattern": {"type": "string", "description": "Regular expression pattern"},
+                        "replacement": {"type": "string", "description": "Replacement text"},
+                        "flags": {"type": "string", "description": "Regex flags", "default": ""},
+                        "max_replacements": {"type": "integer", "description": "Maximum replacements per row (0=all)", "default": 0},
+                        "preview_only": {"type": "boolean", "description": "Preview changes without executing", "default": True},
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
+                    },
+                    "required": ["table_name", "column_name", "pattern", "replacement"]
+                }
+            ),
+            
+            types.Tool(
+                name="fuzzy_match",
+                description="Find fuzzy matches using Levenshtein distance and sequence matching",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table_name": {"type": "string", "description": "Name of the table"},
+                        "column_name": {"type": "string", "description": "Name of the column to search"},
+                        "search_term": {"type": "string", "description": "Term to find fuzzy matches for"},
+                        "threshold": {"type": "number", "description": "Similarity threshold (0.0-1.0)", "default": 0.6},
+                        "limit": {"type": "integer", "description": "Maximum number of results", "default": 50},
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
+                    },
+                    "required": ["table_name", "column_name", "search_term"]
+                }
+            ),
+            
+            types.Tool(
+                name="phonetic_match",
+                description="Find phonetic matches using Soundex and Metaphone algorithms",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table_name": {"type": "string", "description": "Name of the table"},
+                        "column_name": {"type": "string", "description": "Name of the column to search"},
+                        "search_term": {"type": "string", "description": "Term to find phonetic matches for"},
+                        "algorithm": {"type": "string", "description": "Algorithm to use (soundex, metaphone)", "default": "soundex"},
+                        "limit": {"type": "integer", "description": "Maximum number of results", "default": 50},
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
+                    },
+                    "required": ["table_name", "column_name", "search_term"]
+                }
+            ),
+            
+            types.Tool(
+                name="text_similarity",
+                description="Calculate text similarity between columns or against reference text",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table_name": {"type": "string", "description": "Name of the table"},
+                        "column_name": {"type": "string", "description": "Name of the column to analyze"},
+                        "reference_text": {"type": "string", "description": "Reference text for comparison", "default": ""},
+                        "compare_column": {"type": "string", "description": "Second column for comparison", "default": ""},
+                        "algorithm": {"type": "string", "description": "Similarity algorithm (cosine, jaccard, levenshtein)", "default": "cosine"},
+                        "limit": {"type": "integer", "description": "Maximum number of results", "default": 100},
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
+                    },
+                    "required": ["table_name", "column_name"]
+                }
+            ),
+            
+            types.Tool(
+                name="text_normalize",
+                description="Normalize text with various transformations",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table_name": {"type": "string", "description": "Name of the table"},
+                        "column_name": {"type": "string", "description": "Name of the column to normalize"},
+                        "operations": {"type": "array", "items": {"type": "string"}, "description": "Normalization operations", "default": ["lowercase", "trim"]},
+                        "preview_only": {"type": "boolean", "description": "Preview changes without executing", "default": True},
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
+                    },
+                    "required": ["table_name", "column_name"]
+                }
+            ),
+            
+            types.Tool(
+                name="advanced_search",
+                description="Advanced search combining multiple text processing techniques",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table_name": {"type": "string", "description": "Name of the table"},
+                        "column_name": {"type": "string", "description": "Name of the column to search"},
+                        "search_term": {"type": "string", "description": "Search term"},
+                        "techniques": {"type": "array", "items": {"type": "string"}, "description": "Search techniques to use", "default": ["exact", "fuzzy", "phonetic"]},
+                        "fuzzy_threshold": {"type": "number", "description": "Fuzzy match threshold", "default": 0.6},
+                        "limit": {"type": "integer", "description": "Maximum number of results", "default": 100},
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
+                    },
+                    "required": ["table_name", "column_name", "search_term"]
+                }
+            ),
+            
+            types.Tool(
+                name="text_validation",
+                description="Validate text against various patterns and rules",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table_name": {"type": "string", "description": "Name of the table"},
+                        "column_name": {"type": "string", "description": "Name of the column to validate"},
+                        "validation_type": {"type": "string", "description": "Type of validation (email, phone, url, custom_regex)", "default": "email"},
+                        "custom_pattern": {"type": "string", "description": "Custom regex pattern for validation", "default": ""},
+                        "return_invalid_only": {"type": "boolean", "description": "Only return invalid entries", "default": True},
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
+                    },
+                    "required": ["table_name", "column_name"]
+                }
+            ),
         ]
         
         # Add diagnostic tools if JSONB is supported
@@ -3104,146 +3244,6 @@ async def main(db_path: str = "sqlite_mcp.db"):
                         },
                         "required": ["json_str"],
                     },
-                ),
-                
-                # Text Processing Tools
-                types.Tool(
-                    name="regex_extract",
-                    description="Extract text using PCRE-style regular expressions",
-                    inputSchema={
-                        "type": "object",
-                        "properties": {
-                            "table_name": {"type": "string", "description": "Name of the table"},
-                            "column_name": {"type": "string", "description": "Name of the column to search"},
-                            "pattern": {"type": "string", "description": "Regular expression pattern"},
-                            "flags": {"type": "string", "description": "Regex flags (i=ignore case, m=multiline, s=dotall)", "default": ""},
-                            "limit": {"type": "integer", "description": "Maximum number of results", "default": 100},
-                            "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
-                        },
-                        "required": ["table_name", "column_name", "pattern"]
-                    }
-                ),
-                
-                types.Tool(
-                    name="regex_replace",
-                    description="Replace text using PCRE-style regular expressions",
-                    inputSchema={
-                        "type": "object",
-                        "properties": {
-                            "table_name": {"type": "string", "description": "Name of the table"},
-                            "column_name": {"type": "string", "description": "Name of the column to modify"},
-                            "pattern": {"type": "string", "description": "Regular expression pattern"},
-                            "replacement": {"type": "string", "description": "Replacement text"},
-                            "flags": {"type": "string", "description": "Regex flags", "default": ""},
-                            "max_replacements": {"type": "integer", "description": "Maximum replacements per row (0=all)", "default": 0},
-                            "preview_only": {"type": "boolean", "description": "Preview changes without executing", "default": True},
-                            "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
-                        },
-                        "required": ["table_name", "column_name", "pattern", "replacement"]
-                    }
-                ),
-                
-                types.Tool(
-                    name="fuzzy_match",
-                    description="Find fuzzy matches using Levenshtein distance and sequence matching",
-                    inputSchema={
-                        "type": "object",
-                        "properties": {
-                            "table_name": {"type": "string", "description": "Name of the table"},
-                            "column_name": {"type": "string", "description": "Name of the column to search"},
-                            "search_term": {"type": "string", "description": "Term to find fuzzy matches for"},
-                            "threshold": {"type": "number", "description": "Similarity threshold (0.0-1.0)", "default": 0.6},
-                            "limit": {"type": "integer", "description": "Maximum number of results", "default": 50},
-                            "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
-                        },
-                        "required": ["table_name", "column_name", "search_term"]
-                    }
-                ),
-                
-                types.Tool(
-                    name="phonetic_match",
-                    description="Find phonetic matches using Soundex and Metaphone algorithms",
-                    inputSchema={
-                        "type": "object",
-                        "properties": {
-                            "table_name": {"type": "string", "description": "Name of the table"},
-                            "column_name": {"type": "string", "description": "Name of the column to search"},
-                            "search_term": {"type": "string", "description": "Term to find phonetic matches for"},
-                            "algorithm": {"type": "string", "description": "Algorithm to use (soundex, metaphone)", "default": "soundex"},
-                            "limit": {"type": "integer", "description": "Maximum number of results", "default": 50},
-                            "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
-                        },
-                        "required": ["table_name", "column_name", "search_term"]
-                    }
-                ),
-                
-                types.Tool(
-                    name="text_similarity",
-                    description="Calculate text similarity between columns or against reference text",
-                    inputSchema={
-                        "type": "object",
-                        "properties": {
-                            "table_name": {"type": "string", "description": "Name of the table"},
-                            "column_name": {"type": "string", "description": "Name of the column to analyze"},
-                            "reference_text": {"type": "string", "description": "Reference text for comparison", "default": ""},
-                            "compare_column": {"type": "string", "description": "Second column for comparison", "default": ""},
-                            "algorithm": {"type": "string", "description": "Similarity algorithm (cosine, jaccard, levenshtein)", "default": "cosine"},
-                            "limit": {"type": "integer", "description": "Maximum number of results", "default": 100},
-                            "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
-                        },
-                        "required": ["table_name", "column_name"]
-                    }
-                ),
-                
-                types.Tool(
-                    name="text_normalize",
-                    description="Normalize text with various transformations",
-                    inputSchema={
-                        "type": "object",
-                        "properties": {
-                            "table_name": {"type": "string", "description": "Name of the table"},
-                            "column_name": {"type": "string", "description": "Name of the column to normalize"},
-                            "operations": {"type": "array", "items": {"type": "string"}, "description": "Normalization operations", "default": ["lowercase", "trim"]},
-                            "preview_only": {"type": "boolean", "description": "Preview changes without executing", "default": True},
-                            "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
-                        },
-                        "required": ["table_name", "column_name"]
-                    }
-                ),
-                
-                types.Tool(
-                    name="advanced_search",
-                    description="Advanced search combining multiple text processing techniques",
-                    inputSchema={
-                        "type": "object",
-                        "properties": {
-                            "table_name": {"type": "string", "description": "Name of the table"},
-                            "column_name": {"type": "string", "description": "Name of the column to search"},
-                            "search_term": {"type": "string", "description": "Search term"},
-                            "techniques": {"type": "array", "items": {"type": "string"}, "description": "Search techniques to use", "default": ["exact", "fuzzy", "phonetic"]},
-                            "fuzzy_threshold": {"type": "number", "description": "Fuzzy match threshold", "default": 0.6},
-                            "limit": {"type": "integer", "description": "Maximum number of results", "default": 100},
-                            "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
-                        },
-                        "required": ["table_name", "column_name", "search_term"]
-                    }
-                ),
-                
-                types.Tool(
-                    name="text_validation",
-                    description="Validate text against various patterns and rules",
-                    inputSchema={
-                        "type": "object",
-                        "properties": {
-                            "table_name": {"type": "string", "description": "Name of the table"},
-                            "column_name": {"type": "string", "description": "Name of the column to validate"},
-                            "validation_type": {"type": "string", "description": "Type of validation (email, phone, url, custom_regex)", "default": "email"},
-                            "custom_pattern": {"type": "string", "description": "Custom regex pattern for validation", "default": ""},
-                            "return_invalid_only": {"type": "boolean", "description": "Only return invalid entries", "default": True},
-                            "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""}
-                        },
-                        "required": ["table_name", "column_name"]
-                    }
                 ),
             ]
             
@@ -6472,7 +6472,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
             if name == "read_query":
                 if not arguments["query"].strip().upper().startswith("SELECT"):
                     raise ValueError("Only SELECT queries are allowed for read_query")
-                
+                    
                 # Get optional parameters for binding
                 params = arguments.get("params")
                 results = db._execute_query(arguments["query"], params)
@@ -6481,7 +6481,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
             elif name == "write_query":
                 if arguments["query"].strip().upper().startswith("SELECT"):
                     raise ValueError("SELECT queries are not allowed for write_query")
-                
+                    
                 # Get optional parameters for binding
                 params = arguments.get("params")
                 results = db._execute_query(arguments["query"], params)
@@ -6490,7 +6490,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
             elif name == "create_table":
                 if not arguments["query"].strip().upper().startswith("CREATE TABLE"):
                     raise ValueError("Only CREATE TABLE statements are allowed")
-                
+                    
                 # Get optional parameters for binding
                 params = arguments.get("params")
                 db._execute_query(arguments["query"], params)
