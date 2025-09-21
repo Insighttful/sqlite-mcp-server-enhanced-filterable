@@ -384,6 +384,17 @@ class EnhancedSqliteDatabase:
         """
         logger.debug(f"Executing query: {query}")
         
+        # Auto-serialize JSON objects (dict/list) in parameters
+        if params:
+            processed_params = []
+            for param in params:
+                if isinstance(param, (dict, list)):
+                    processed_params.append(json.dumps(param))
+                    logger.debug(f"Auto-serialized parameter: {type(param).__name__} -> JSON string")
+                else:
+                    processed_params.append(param)
+            params = processed_params
+        
         # Log operation for debugging
         self.json_logger.log_operation("execute_query", {
             "query": query,

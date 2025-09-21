@@ -7,6 +7,7 @@ interruptions during database write operations.
 
 import logging
 import sqlite3
+import json
 from contextlib import closing
 
 logger = logging.getLogger('mcp_sqlite_server')
@@ -32,6 +33,17 @@ def safe_execute_query(db_path, query, params=None):
         Exception: If query execution fails, after rolling back
     """
     logger.debug(f"Safe execution of query: {query}")
+    
+    # Auto-serialize JSON objects (dict/list) in parameters
+    if params:
+        processed_params = []
+        for param in params:
+            if isinstance(param, (dict, list)):
+                processed_params.append(json.dumps(param))
+                logger.debug(f"Auto-serialized parameter: {type(param).__name__} -> JSON string")
+            else:
+                processed_params.append(param)
+        params = processed_params
     
     # Check for PRAGMA queries
     is_pragma_query = query.strip().upper().startswith("PRAGMA")
