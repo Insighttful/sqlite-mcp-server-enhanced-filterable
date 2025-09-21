@@ -242,7 +242,7 @@ The server exposes **67 tools** by default. MCP clients (e.g., Cursor) may warn 
 
 ---
 
-#### **🎯 MCP Prompts** (6 prompts)
+#### **🎯 MCP Prompts** (7 prompts)
 | Prompt | Description |
 |--------|-------------|
 | `semantic_query` | Guide for translating natural language queries into semantic search + SQL operations |

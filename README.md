@@ -183,23 +183,24 @@ docker run -i --rm \
 
 The SQLite MCP Server provides **67 specialized tools** across **13 categories**:
 
-> 💡 **Want the complete tool list?** See the [**detailed tool reference**](./docs/FULL-README.md#-available-tools-resources--prompts) with descriptions for all 67 tools, 7 resources, and 6 prompts.
+> 💡 **Want the complete tool list?** See the [**detailed tool reference**](./docs/FULL-README.md#-available-tools-resources--prompts) with descriptions for all 67 tools, 7 resources, and 7 prompts.
 
-| Category | Tools | Description |
-|----------|-------|-------------|
-| **Core Database** | 8 | CRUD operations, schema management, transactions |
-| **JSON Operations** | 12 | JSONB storage, validation, extraction, modification |
-| **Text Processing** | 8 | Regex, fuzzy matching, phonetic search, similarity |
-| **Statistical Analysis** | 8 | Descriptive stats, percentiles, time series |
-| **Full-Text Search** | 4 | FTS5 creation, indexing, BM25 ranking |
-| **Vector/Semantic Search** | 6 | Embeddings, similarity, hybrid search |
-| **Virtual Tables** | 6 | CSV, R-Tree, series generation |
-| **Backup/Restore** | 3 | Database backup, integrity verification |
-| **PRAGMA Operations** | 4 | Configuration, optimization, introspection |
-| **SpatiaLite Geospatial** | 8 | Spatial indexing, geometric operations |
-| **Enhanced Virtual Tables** | 4 | Smart CSV/JSON import with type inference |
-| **Vector Optimization** | 4 | ANN search, clustering, performance |
-| **MCP Resources/Prompts** | 4 | Meta-awareness, guided workflows |
+| Category | Tool Count | Description |
+|----------|------------|-------------|
+| **[Core Database](./docs/FULL-README.md#core-database-tools-15-tools)** | 15 | CRUD operations, schema management, transactions |
+| **[Text Processing](./docs/FULL-README.md#text-processing--advanced-search-9-tools)** | 9 | Regex, fuzzy matching, phonetic search, similarity |
+| **[Statistical Analysis](./docs/FULL-README.md#statistical-analysis-8-tools)** | 8 | Descriptive stats, percentiles, time series |
+| **[Virtual Tables](./docs/FULL-README.md#virtual-table-management-8-tools)** | 8 | CSV, R-Tree, series generation |
+| **[Semantic Search](./docs/FULL-README.md#semantic-search--embeddings-8-tools)** | 8 | Embeddings, similarity, hybrid search |
+| **[Geospatial](./docs/FULL-README.md#geospatial-spatialite-7-tools)** | 7 | Spatial indexing, geometric operations |
+| **[PRAGMA Operations](./docs/FULL-README.md#advanced-pragma-operations-5-tools)** | 5 | Configuration, optimization, introspection |
+| **[Full-Text Search](./docs/FULL-README.md#full-text-search-fts5-3-tools)** | 3 | FTS5 creation, indexing, BM25 ranking |
+| **[Vector Optimization](./docs/FULL-README.md#vector-index-optimization-2-tools)** | 2 | ANN search, clustering, performance |
+| **[Data Analysis](./docs/FULL-README.md#data-analysis--schema-tools-2-tools)** | 2 | Smart CSV/JSON import with type inference |
+| **[Resources](./docs/FULL-README.md#-mcp-resources-7-resources)** | 7 | Database meta-awareness, performance insights |
+| **[Prompts](./docs/FULL-README.md#-mcp-prompts-7-prompts)** | 7 | Guided workflows, optimization recipes |
+
+> 💡 **Cursor Users:** You can enable only the categories you need in your MCP client settings to reduce tool noise and improve stability. Each number above shows the **count of tools** in that category.
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
