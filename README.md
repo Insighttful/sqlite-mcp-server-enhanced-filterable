@@ -1,12 +1,12 @@
 # SQLite MCP Server
 
-*Last Updated: September 20, 2025 12:11 PM EST – v2.4.0*
+*Last Updated: September 20, 2025 12:11 PM EST – v2.5.0*
 
-*Enterprise-grade SQLite with AI-native capabilities – v2.4.0*
+*Enterprise-grade SQLite with AI-native capabilities – v2.5.0*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v2.4.0-green)
+![Version](https://img.shields.io/badge/version-v2.50-green)
 
 Transform SQLite into a powerful, AI-ready database engine with **69 specialized tools** for advanced analytics, text processing, vector search, geospatial operations, and intelligent workflow automation.
 
@@ -36,7 +36,7 @@ Transform SQLite into a powerful, AI-ready database engine with **69 specialized
 
 ## ✅ **Quick Test - Verify Everything Works**
 
-**NEW in v2.4.0: Test all 69 tools in 30 seconds!**
+**Test all 69 tools in 30 seconds!**
 
 ```bash
 # Quick smoke test
@@ -51,7 +51,7 @@ python test_runner.py --full
 
 **Expected output:**
 ```
-🚀 SQLite MCP Server Comprehensive Test Suite v2.4.0
+🚀 SQLite MCP Server Comprehensive Test Suite v2.5.0
 ================================================================
 
 🔍 Environment Detection:
@@ -197,7 +197,7 @@ docker run -i --rm \
 
 ### **🛡️ Secure Parameter Binding**
 
-**NEW in v2.4.0:** Built-in SQL injection protection through parameter binding:
+**NEW in v2.5.0:** Built-in SQL injection protection through parameter binding:
 
 ```javascript
 // ✅ SECURE: Use parameter binding (recommended)
