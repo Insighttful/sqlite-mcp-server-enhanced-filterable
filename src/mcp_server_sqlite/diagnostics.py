@@ -1,5 +1,5 @@
 """Diagnostic utilities for SQLite MCP Server"""
-import json
+import json as json_module
 from .jsonb_utils import validate_json, convert_to_jsonb, convert_from_jsonb
 
 class DiagnosticsService:
@@ -16,7 +16,6 @@ class DiagnosticsService:
             is_valid, normalized_json = validate_json(json_str, auto_normalize=True)
             
             if is_valid:
-                import json as json_module
                 parsed = json_module.loads(normalized_json)
                 result = {
                     'valid': True,
@@ -37,7 +36,6 @@ class DiagnosticsService:
             else:
                 # Try to parse the original to get a more specific error
                 try:
-                    import json as json_module
                     json_module.loads(json_str)
                 except json_module.JSONDecodeError as e:
                     return {
