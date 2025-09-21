@@ -1823,8 +1823,17 @@ async def main(db_path: str = "sqlite_mcp.db"):
                         "query": {"type": "string", "description": "SELECT SQL query with ? placeholders for parameters"},
                         "params": {
                             "type": "array",
-                            "description": "Optional parameters to bind to query placeholders",
-                            "items": {"type": ["string", "number", "boolean", "null"]}
+                            "description": "Optional parameters to bind to query placeholders (dict/list objects will be auto-serialized to JSON)",
+                            "items": {
+                                "anyOf": [
+                                    {"type": "string"},
+                                    {"type": "number"},
+                                    {"type": "boolean"},
+                                    {"type": "null"},
+                                    {"type": "object"},
+                                    {"type": "array"}
+                                ]
+                            }
                         }
                     },
                     "required": ["query"],
@@ -1839,8 +1848,17 @@ async def main(db_path: str = "sqlite_mcp.db"):
                         "query": {"type": "string", "description": "SQL query with ? placeholders for parameters"},
                         "params": {
                             "type": "array",
-                            "description": "Optional parameters to bind to query placeholders",
-                            "items": {"type": ["string", "number", "boolean", "null"]}
+                            "description": "Optional parameters to bind to query placeholders (dict/list objects will be auto-serialized to JSON)",
+                            "items": {
+                                "anyOf": [
+                                    {"type": "string"},
+                                    {"type": "number"},
+                                    {"type": "boolean"},
+                                    {"type": "null"},
+                                    {"type": "object"},
+                                    {"type": "array"}
+                                ]
+                            }
                         }
                     },
                     "required": ["query"],
@@ -1855,8 +1873,17 @@ async def main(db_path: str = "sqlite_mcp.db"):
                         "query": {"type": "string", "description": "CREATE TABLE SQL statement with ? placeholders for parameters"},
                         "params": {
                             "type": "array",
-                            "description": "Optional parameters to bind to query placeholders",
-                            "items": {"type": ["string", "number", "boolean", "null"]}
+                            "description": "Optional parameters to bind to query placeholders (dict/list objects will be auto-serialized to JSON)",
+                            "items": {
+                                "anyOf": [
+                                    {"type": "string"},
+                                    {"type": "number"},
+                                    {"type": "boolean"},
+                                    {"type": "null"},
+                                    {"type": "object"},
+                                    {"type": "array"}
+                                ]
+                            }
                         }
                     },
                     "required": ["query"],
