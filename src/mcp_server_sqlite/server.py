@@ -16,7 +16,7 @@ from pydantic import AnyUrl
 from typing import Any, Dict, List, Optional, Union
 
 from .sqlite_version import check_sqlite_version
-from .jsonb_utils import convert_to_jsonb, convert_from_jsonb, validate_json
+from .jsonb_utils import convert_to_jsonb, convert_from_jsonb, validate_json, normalize_json
 from .db_integration import DatabaseIntegration
 from .error_handler import SqliteErrorHandler
 from .json_logger import JsonLogger
@@ -384,13 +384,27 @@ class EnhancedSqliteDatabase:
         """
         logger.debug(f"Executing query: {query}")
         
-        # Auto-serialize JSON objects (dict/list) in parameters
+        # Auto-serialize JSON objects (dict/list) in parameters with normalization
         if params:
             processed_params = []
             for param in params:
                 if isinstance(param, (dict, list)):
-                    processed_params.append(json.dumps(param))
+                    # Auto-serialize objects to JSON
+                    json_str = json.dumps(param)
+                    processed_params.append(json_str)
                     logger.debug(f"Auto-serialized parameter: {type(param).__name__} -> JSON string")
+                elif isinstance(param, str) and param.strip().startswith(('{', '[')):
+                    # Try to normalize JSON strings for better compatibility
+                    try:
+                        is_valid, normalized_json = validate_json(param, auto_normalize=True)
+                        if is_valid and normalized_json != param:
+                            processed_params.append(normalized_json)
+                            logger.debug(f"Auto-normalized JSON parameter: {param[:50]}... -> {normalized_json[:50]}...")
+                        else:
+                            processed_params.append(param)
+                    except Exception as e:
+                        logger.debug(f"JSON normalization failed for parameter, using as-is: {e}")
+                        processed_params.append(param)
                 else:
                     processed_params.append(param)
             params = processed_params
