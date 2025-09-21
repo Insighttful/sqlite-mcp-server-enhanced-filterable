@@ -67,6 +67,23 @@ python test_runner.py --full
 🎉 SUCCESS: 63/67 tools tested successfully!
 ```
 
+### 🛡️ **Security Testing**
+
+**NEW: Comprehensive SQL injection protection testing**
+
+```bash
+# Test SQL injection protection (from tests directory)
+cd tests && python test_sql_injection.py
+
+# Expected result: 🛡️ Overall security posture: STRONG
+```
+
+**What it tests:**
+- Protection against the SQL injection vulnerability found in original Anthropic SQLite MCP server
+- 11 different attack vectors including multiple statements, UNION injection, blind injection
+- Parameter binding protection with malicious payloads
+- Stacked queries and comment-based injection attempts
+
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
 ## 🚀 **Quick Start**

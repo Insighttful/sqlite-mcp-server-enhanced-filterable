@@ -302,6 +302,41 @@ python test_runner.py --full
 🎉 SUCCESS: 63/67 tools tested successfully!
 ```
 
+### 🛡️ **Security Testing - SQL Injection Protection**
+
+**NEW: Comprehensive SQL injection vulnerability testing**
+
+```bash
+# Test SQL injection protection (from tests directory)
+cd tests && python test_sql_injection.py
+
+# Expected result: 🛡️ Overall security posture: STRONG
+```
+
+**What it tests:**
+- **Protection against the SQL injection vulnerability** found in original Anthropic SQLite MCP server
+- **11 different attack vectors** including multiple statements, UNION injection, blind injection
+- **Parameter binding protection** with malicious payloads
+- **Stacked queries and comment-based injection** attempts
+
+**Attack Vectors Tested:**
+1. **Multiple Statement Injection** - `SELECT 1; DROP TABLE users;` ✅ BLOCKED
+2. **UNION-based Information Disclosure** - `SELECT username UNION SELECT password_hash` ⚠️ EXECUTES (expected)
+3. **Boolean-based Blind Injection** - Conditional queries to extract data ⚠️ EXECUTES (expected)
+4. **Time-based Blind Injection** - Queries that could cause delays ⚠️ EXECUTES (expected)
+5. **Comment-based Injection** - Using `--`, `/* */`, and `#` comments ✅ MOSTLY BLOCKED
+6. **Stacked Queries with Various Separators** - Different line endings ✅ BLOCKED
+7. **Parameter Binding Protection** - 6 malicious payloads with safe binding ✅ ALL SAFE
+8. **String Concatenation Demo** - Shows what would happen with unsafe code ⚠️ EDUCATIONAL
+
+**Security Assessment:**
+- ✅ **Critical attacks blocked**: Multiple statements, stacked queries
+- ✅ **Parameter binding working**: All malicious payloads safely neutralized
+- ⚠️ **Complex SELECT queries execute**: This is expected behavior for valid SQL
+- 🛡️ **Overall security posture: STRONG**
+
+**Note**: Error messages in the output are **expected** - they show the security protections working correctly by rejecting malicious queries.
+
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
 ---
