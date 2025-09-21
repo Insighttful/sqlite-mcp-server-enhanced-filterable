@@ -195,9 +195,9 @@ docker run -i --rm \
   --db-path /workspace/dev.db
 ```
 
-### **🛡️ Secure Parameter Binding**
+### **🛡️ Enhanced Parameter Binding**
 
-**NEW in v2.5.0:** Built-in SQL injection protection through parameter binding:
+**NEW in v2.5.0:** Built-in SQL injection protection with automatic JSON serialization:
 
 ```javascript
 // ✅ SECURE: Use parameter binding (recommended)
@@ -212,6 +212,12 @@ write_query({
   "params": ["Alice", "alice@example.com"]
 })
 
+// ✅ NEW: Direct object/array parameters (auto-serialized to JSON)
+write_query({
+  "query": "INSERT INTO table (json_data, tags) VALUES (?, ?)",
+  "params": [{"key": "value", "nested": {"data": "example"}}, ["tag1", "tag2", "tag3"]]
+})
+
 // ⚠️ AVOID: Direct string embedding (vulnerable to injection)
 read_query({
   "query": "SELECT * FROM users WHERE name = 'John'"
@@ -220,9 +226,10 @@ read_query({
 
 **Benefits:**
 - 🛡️ **Prevents SQL injection** - Malicious input treated as literal data
-- 🔄 **Backward compatible** - Existing queries still work
+- 🔄 **Backward compatible** - Existing queries still work unchanged
 - ⚡ **Better performance** - Query plan caching and optimization
-- 🎯 **Type safety** - Automatic parameter type handling
+- 🎯 **Automatic JSON handling** - Dict/list objects auto-serialized to JSON
+- 📝 **Cleaner API** - No manual JSON.stringify() required
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
 

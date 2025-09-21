@@ -848,6 +848,12 @@ write_query({
   "params": ["Laptop", 999.99, "electronics"]
 })
 
+// ✅ NEW: Automatic JSON serialization for objects/arrays
+write_query({
+  "query": "INSERT INTO table_name (json_data, tags) VALUES (?, ?)",
+  "params": [{"key": "value", "nested": {"data": "example"}}, ["tag1", "tag2", "tag3"]]
+})
+
 // ✅ SECURE: Table creation with parameters
 create_table({
   "query": "CREATE TABLE IF NOT EXISTS ? (id INTEGER PRIMARY KEY, name TEXT)",
@@ -859,7 +865,7 @@ create_table({
 - 🛡️ **SQL Injection Prevention**: Malicious input treated as literal data, not executable code
 - 🔄 **Backward Compatible**: Existing queries without params continue to work
 - ⚡ **Performance**: Query plan caching and optimization
-- 🎯 **Type Safety**: Automatic parameter type validation and conversion
+- 🎯 **Automatic JSON Handling**: Dict/list objects automatically serialized to JSON
 - 📝 **Best Practice**: Follows secure coding standards
 
 - **`write_query`**: Execute INSERT, UPDATE, or DELETE queries with transaction safety and parameter binding
@@ -1032,7 +1038,13 @@ The server now automatically enables foreign key constraints for all database co
      "query": "INSERT INTO table_name (json_data) VALUES ('{"key": "value"}')"
    })
    
-   // With parameter binding
+   // With automatic JSON serialization (recommended)
+   write_query({
+     "query": "INSERT INTO table_name (json_data) VALUES (?)",
+     "params": [{"key": "value"}]  // Objects automatically serialized to JSON
+   })
+   
+   // Manual serialization (still supported)
    write_query({
      "query": "INSERT INTO table_name (json_data) VALUES (?)",
      "params": [JSON.stringify({"key": "value"})]
@@ -1042,10 +1054,10 @@ The server now automatically enables foreign key constraints for all database co
 ### Example JSON Operations
 
 ```javascript
-// Insert JSON record with parameter binding (recommended)
+// Insert JSON record with automatic serialization (recommended)
 write_query({
   "query": "INSERT INTO products (name, details, metadata) VALUES (?, ?, ?)",
-  "params": ["Product A", "High-quality item", "{\"category\": \"electronics\", \"tags\": [\"new\", \"popular\"]}"]
+  "params": ["Product A", "High-quality item", {"category": "electronics", "tags": ["new", "popular"]}]
 })
 
 // Extract value from JSON
