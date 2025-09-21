@@ -2078,7 +2078,7 @@ If you discover a security vulnerability, please follow our [Security Policy](SE
 - **[Code of Conduct](../CODE_OF_CONDUCT.md)** - Community guidelines
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)** - Container images
 - **[GitHub Releases](https://github.com/neverinfamous/sqlite-mcp-server/releases)** - Version history
-- **[Adamic Tech Blog](https://adamic.tech/)** - Project announcements and releases
+- **[Adamic Support Blog](https://adamic.tech/)** - Project announcements and releases
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
