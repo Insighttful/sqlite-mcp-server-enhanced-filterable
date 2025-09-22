@@ -3939,7 +3939,10 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 # Use isolated functions to avoid MCP framework conflicts
                 from .diagnostics_isolated import isolated_validate_json
                 result = isolated_validate_json(arguments["json_str"])
-                return [types.TextContent(type="text", text=json.dumps(result, indent=2))]
+                
+                # Use local json import to avoid conflicts
+                import json as local_json
+                return [types.TextContent(type="text", text=local_json.dumps(result, indent=2))]
                 
             elif name == "test_jsonb_conversion":
                 if not arguments or "json_str" not in arguments:
@@ -3948,7 +3951,10 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 # Use isolated functions to avoid MCP framework conflicts  
                 from .diagnostics_isolated import isolated_test_jsonb_conversion
                 result = isolated_test_jsonb_conversion(arguments["json_str"])
-                return [types.TextContent(type="text", text=json.dumps(result, indent=2))]
+                
+                # Use local json import to avoid conflicts
+                import json as local_json_2
+                return [types.TextContent(type="text", text=local_json_2.dumps(result, indent=2))]
 
             # Handle database administration tools
             elif name == "vacuum_database":
