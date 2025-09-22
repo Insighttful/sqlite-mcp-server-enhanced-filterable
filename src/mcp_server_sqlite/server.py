@@ -583,7 +583,7 @@ class EnhancedSqliteDatabase:
             where_sql = f" WHERE {where_clause}" if where_clause else ""
         
             query = f"""
-            SELECT {column_name}, rowid
+            SELECT {column_name}, rowid AS row_id
             FROM {table_name}{where_sql}
             WHERE {column_name} IS NOT NULL
             LIMIT {limit}
@@ -601,7 +601,7 @@ class EnhancedSqliteDatabase:
                 if match_result:
                     groups = match_result.groups() if match_result.groups() else (match_result.group(0),)
                     matches.append({
-                        "rowid": row["rowid"],
+                        "rowid": row["row_id"],
                         "original_text": text,
                         "match": match_result.group(0),
                         "groups": groups,
@@ -665,7 +665,7 @@ class EnhancedSqliteDatabase:
             where_sql = f" WHERE {where_clause}" if where_clause else ""
         
             query = f"""
-            SELECT {column_name}, rowid
+            SELECT {column_name}, rowid AS row_id
             FROM {table_name}{where_sql}
             WHERE {column_name} IS NOT NULL
             LIMIT 100
@@ -686,7 +686,7 @@ class EnhancedSqliteDatabase:
                 
                 if new_text != original_text:
                     replacements.append({
-                        "rowid": row["rowid"],
+                        "rowid": row["row_id"],
                         "original": original_text,
                         "new": new_text,
                         "changes": len(compiled_pattern.findall(original_text))
@@ -751,7 +751,7 @@ class EnhancedSqliteDatabase:
             where_sql = f" WHERE {where_clause}" if where_clause else ""
         
             query = f"""
-            SELECT {column_name}, rowid
+            SELECT {column_name}, rowid AS row_id
             FROM {table_name}{where_sql}
             WHERE {column_name} IS NOT NULL
             LIMIT 1000
@@ -771,7 +771,7 @@ class EnhancedSqliteDatabase:
                 
                 if similarity >= threshold:
                     matches.append({
-                        "rowid": row["rowid"],
+                        "rowid": row["row_id"],
                         "text": text,
                         "similarity": round(similarity, 3),
                         "match_type": "exact" if similarity >= 0.95 else "fuzzy"
@@ -870,7 +870,7 @@ class EnhancedSqliteDatabase:
             where_sql = f" WHERE {where_clause}" if where_clause else ""
         
             query = f"""
-            SELECT {column_name}, rowid
+            SELECT {column_name}, rowid AS row_id
             FROM {table_name}{where_sql}
             WHERE {column_name} IS NOT NULL
             LIMIT 1000
@@ -898,7 +898,7 @@ class EnhancedSqliteDatabase:
                 
                 if text_code == search_code:
                     matches.append({
-                        "rowid": row["rowid"],
+                        "rowid": row["row_id"],
                         "text": text,
                         "phonetic_code": text_code,
                         "matched_word": first_word
@@ -982,7 +982,7 @@ class EnhancedSqliteDatabase:
             if compare_column:
                 # Compare two columns
                 query = f"""
-                SELECT {column_name}, {compare_column}, rowid
+                SELECT {column_name}, {compare_column}, rowid AS row_id
                 FROM {table_name}{where_sql}
                 WHERE {column_name} IS NOT NULL AND {compare_column} IS NOT NULL
                 LIMIT {limit}
@@ -1006,7 +1006,7 @@ class EnhancedSqliteDatabase:
                         similarity = cosine_similarity(text1, text2)
                     
                     similarities.append({
-                        "rowid": row["rowid"],
+                        "rowid": row["row_id"],
                         "text1": text1,
                         "text2": text2,
                         "similarity": round(similarity, 3)
@@ -1053,7 +1053,7 @@ class EnhancedSqliteDatabase:
                         similarity = cosine_similarity(reference_text, text)
                     
                     similarities.append({
-                        "rowid": row["rowid"],
+                        "rowid": row["row_id"],
                         "text": text,
                         "similarity": round(similarity, 3)
                     })
@@ -1102,7 +1102,7 @@ class EnhancedSqliteDatabase:
                 where_sql = f" WHERE {column_name} IS NOT NULL"
         
             query = f"""
-            SELECT {column_name}, rowid
+            SELECT {column_name}, rowid AS row_id
             FROM {table_name}{where_sql}
             LIMIT 100
             """
@@ -1203,7 +1203,7 @@ class EnhancedSqliteDatabase:
             where_sql = f" WHERE {where_clause}" if where_clause else ""
         
             query = f"""
-            SELECT {column_name}, rowid
+            SELECT {column_name}, rowid AS row_id
             FROM {table_name}{where_sql}
             WHERE {column_name} IS NOT NULL
             LIMIT 1000
@@ -1263,7 +1263,7 @@ class EnhancedSqliteDatabase:
                     # Calculate combined score (highest individual score)
                     best_match = max(matches, key=lambda x: x["score"])
                     all_matches.append({
-                        "rowid": row["rowid"],
+                        "rowid": row["row_id"],
                         "text": text,
                         "match_types": [m["type"] for m in matches],
                         "best_score": best_match["score"],
@@ -1330,7 +1330,7 @@ class EnhancedSqliteDatabase:
             where_sql = f" WHERE {where_clause}" if where_clause else ""
         
             query = f"""
-            SELECT {column_name}, rowid
+            SELECT {column_name}, rowid AS row_id
             FROM {table_name}{where_sql}
             WHERE {column_name} IS NOT NULL
             LIMIT 1000
@@ -1357,7 +1357,7 @@ class EnhancedSqliteDatabase:
                 # Add to results based on return_invalid_only setting
                 if not return_invalid_only or not is_valid:
                     validations.append({
-                        "rowid": row["rowid"],
+                        "rowid": row["row_id"],
                         "text": text,
                         "is_valid": is_valid,
                         "status": "✅ Valid" if is_valid else "❌ Invalid"
