@@ -1,12 +1,12 @@
 # SQLite MCP Server
 
-*Last Updated: September 22, 2025 1:30 AM EST – v2.5.1*
+*Last Updated: September 22, 2025 1:30 AM EST – v2.5.0*
 
-*Enterprise-grade SQLite with AI-native JSON auto-normalization – v2.5.1*
+*Enterprise-grade SQLite with AI-native JSON auto-normalization – v2.5.0*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v2.5.1-green)
+![Version](https://img.shields.io/badge/version-v2.50-green)
 
 Transform SQLite into a powerful, AI-ready database engine with **69 specialized tools** for advanced analytics, text processing, vector search, geospatial operations, and intelligent workflow automation.
 
@@ -197,7 +197,7 @@ docker run -i --rm \
 
 ### **🤖 JSON Auto-Normalization - Just Works!**
 
-**NEW in v2.5.1:** Write JSON naturally - the server automatically fixes common formatting issues:
+**NEW in v2.5.0:** Write JSON naturally - the server automatically fixes common formatting issues:
 
 ```javascript
 // ✅ These all work automatically (auto-normalized):
