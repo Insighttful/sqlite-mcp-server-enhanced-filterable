@@ -1,8 +1,8 @@
 # SQLite MCP Server
 
-*Last Updated: September 21, 2025 9:57 PM EST*
+*Last Updated: September 21, 2025 11:03 PM EST*
 
-*Enterprise-grade SQLite with AI-native JSON auto-normalization – v2.5.0*
+*Enterprise-grade SQLite with AI-native JSON auto-normalization & enhanced error diagnostics – v2.5.0*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
@@ -123,6 +123,7 @@ python test_runner.py --quick
 ### **🔥 Core Capabilities**
 - 🤖 **JSON Auto-Normalization** - Automatically fixes Python-style JSON (single quotes, True/False, None)
 - 🛡️ **Built-in Security** - SQL injection protection with automatic parameter binding
+- 🧠 **Enhanced Error Diagnostics** - Intelligent JSON error messages with contextual guidance and security warnings
 - 📊 **Statistical Analysis** - Descriptive stats, percentiles, time series analysis
 - 🔍 **Advanced Text Processing** - Regex, fuzzy matching, phonetic search, similarity
 - 🧠 **Vector/Semantic Search** - AI-native embeddings, cosine similarity, hybrid search
@@ -218,6 +219,37 @@ write_query({
 - 🔧 Trailing commas removed
 - 🛡️ Security validation prevents malicious input
 
+### **🧠 Enhanced JSON Error Diagnostics**
+
+**NEW in v2.5.0:** When JSON validation fails, get intelligent, contextual error messages with specific guidance:
+
+```javascript
+// ❌ Invalid JSON input:
+validate_json('{key_without_quotes: "value"}')
+
+// ✅ Enhanced error response:
+{
+  "valid": false,
+  "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+  "enhanced_message": "JSON validation failed (structural_syntax): Expecting property name...",
+  "error_context": {
+    "error_type": "structural_syntax",
+    "security_concern": false,
+    "suggestions": [
+      "Ensure all object keys are properly quoted strings",
+      "Check for missing colons (:) between keys and values",
+      "Verify proper key-value pair structure: \"key\": \"value\""
+    ]
+  }
+}
+```
+
+**Enhanced Error Categories:**
+- 🔧 **Structural Issues** - Missing quotes, colons, brackets with specific fix suggestions
+- 🛡️ **Security Warnings** - Detects potential SQL injection patterns in JSON strings  
+- 📝 **Encoding Problems** - Character encoding and escape sequence guidance
+- 🎯 **Context-Aware Tips** - Line/column position with targeted recommendations
+
 ### **🛡️ Enhanced Parameter Binding**
 
 **Built-in SQL injection protection with automatic JSON serialization:**
@@ -283,8 +315,9 @@ The SQLite MCP Server provides **69 specialized tools** across **13 categories**
 
 ## 🏆 **Why Choose SQLite MCP Server?**
 
-✅ **AI-Friendly** - JSON auto-normalization means fewer errors for AI teams  
+✅ **AI-Friendly** - JSON auto-normalization and intelligent error messages reduce debugging time  
 ✅ **Just Works** - Built-in security and parameter binding with zero configuration  
+✅ **Smart Diagnostics** - Enhanced error context provides actionable guidance when issues occur
 ✅ **Instantly Testable** - Validate all 69 tools in 30 seconds  
 ✅ **Production Ready** - Enterprise-grade testing and validation  
 ✅ **Comprehensive** - Everything you need in one package  

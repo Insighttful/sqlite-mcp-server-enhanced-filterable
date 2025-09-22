@@ -1,5 +1,29 @@
 """Isolated diagnostics functions to avoid MCP framework conflicts"""
 
+def _format_enhanced_error_message(error_context, original_error):
+    """Format enhanced error message with contextual information."""
+    if not error_context:
+        return original_error
+    
+    error_type = error_context.get('error_type', 'unknown')
+    suggestions = error_context.get('suggestions', [])
+    
+    # Create a user-friendly error message
+    message_parts = [f"JSON validation failed ({error_type}): {original_error}"]
+    
+    if error_context.get('security_concern'):
+        message_parts.append("\n⚠️  SECURITY CONCERN: This JSON contains suspicious patterns that may indicate malicious content.")
+    
+    if suggestions:
+        message_parts.append(f"\n💡 Suggestions to fix this issue:")
+        for i, suggestion in enumerate(suggestions[:3], 1):  # Limit to top 3 suggestions
+            message_parts.append(f"   {i}. {suggestion}")
+    
+    if error_context.get('auto_normalization_attempted'):
+        message_parts.append("\n🔧 Auto-normalization was attempted but could not resolve the issue.")
+    
+    return "".join(message_parts)
+
 def isolated_validate_json(json_str):
     """Completely isolated JSON validation function"""
     try:
@@ -44,12 +68,41 @@ def isolated_validate_json(json_str):
             }
             
         except Exception as norm_error:
-            return {
-                'valid': False,
-                'normalized': False,
-                'error': str(e),
-                'message': f'JSON is invalid and could not be auto-normalized: {str(e)}'
-            }
+            # Enhanced error context for complex JSON validation failures
+            try:
+                from .json_error_context import provide_advanced_json_error_context
+                
+                # Provide enhanced error context
+                error_context = provide_advanced_json_error_context(
+                    error_msg=str(e),
+                    original_json=json_str,
+                    normalized_attempt=normalized
+                )
+                
+                # Merge enhanced context with basic error info
+                result = {
+                    'valid': False,
+                    'normalized': False,
+                    'error': str(e),
+                    'message': f'JSON is invalid and could not be auto-normalized: {str(e)}'
+                }
+                
+                # Add enhanced error context
+                result.update({
+                    'error_context': error_context,
+                    'enhanced_message': _format_enhanced_error_message(error_context, str(e))
+                })
+                
+                return result
+                
+            except ImportError:
+                # Fallback to basic error if enhanced context is not available
+                return {
+                    'valid': False,
+                    'normalized': False,
+                    'error': str(e),
+                    'message': f'JSON is invalid and could not be auto-normalized: {str(e)}'
+                }
 
 def isolated_test_jsonb_conversion(json_str):
     """Completely isolated JSONB conversion test"""

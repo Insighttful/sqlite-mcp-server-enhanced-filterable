@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-*Last Updated: September 21, 2025 9:57 PM EST*
+*Last Updated: September 21, 2025 11:03 PM EST*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
@@ -92,6 +92,7 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 ## ⭐ Key Features
 
 * **JSON Auto-Normalization**: Automatically converts Python-style JSON to standard JSON format, fixing single quotes, Python booleans (True/False), None values, and trailing commas. Includes security safeguards against SQL injection patterns.
+* **Enhanced JSON Error Diagnostics**: Intelligent JSON error messages with contextual guidance, security warnings, and specific fix suggestions for complex validation failures.
 * **Advanced Text Processing**: Comprehensive text analysis toolkit with 8 specialized tools: PCRE regex extraction/replacement, fuzzy matching with Levenshtein distance, phonetic matching (Soundex/Metaphone), text similarity analysis (Cosine/Jaccard), normalization operations, pattern validation, advanced multi-method search, and comprehensive text validation
 * **Statistical Analysis Library**: Comprehensive statistical functions for data analysis including descriptive statistics, percentile analysis, and time series analysis
 * **JSONB Binary Storage**: Efficient binary JSON storage for improved performance and reduced storage requirements
@@ -99,7 +100,7 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 * **Foreign Key Enforcement**: Automatic enforcement of foreign key constraints across all connections
 * **Advanced SQL Support**: Complex queries including window functions, subqueries, and advanced filtering
 * **Business Intelligence**: Integrated memo resource for capturing business insights during analysis
-* **Enhanced Error Handling**: Detailed diagnostics for JSON-related errors with specific suggestions for fixing issues
+* **Enhanced JSON Error Diagnostics**: Intelligent JSON error messages with contextual guidance, security warnings, and actionable fix suggestions
 * **Multi-Level Caching**: Hierarchical caching for optimal performance
 * **Pattern Recognition**: Automatic optimization of frequently executed queries
 * **JSON Validation**: Prevents invalid JSON from being stored in the database
@@ -220,7 +221,7 @@ The server exposes **69 tools** by default. MCP clients (e.g., Cursor) may warn 
 #### **Text Processing & Advanced Search** (9 tools)
 | Tool | Description |
 |------|-------------|
-| `validate_json` | Validate JSON strings with auto-normalization and provide detailed feedback |
+| `validate_json` | Validate JSON strings with auto-normalization, enhanced error diagnostics, and contextual guidance |
 | `test_jsonb_conversion` | Test JSONB conversion with automatic JSON normalization |
 | `regex_extract` | Extract text using PCRE-style regular expressions |
 | `regex_replace` | Replace text using PCRE-style regular expressions |
@@ -501,6 +502,112 @@ validate_json("{'key': 'value'; DROP TABLE users; --'}")
 - ✅ **Zero Configuration**: Works automatically without setup
 - ✅ **Backward Compatible**: All existing valid JSON continues to work
 - ✅ **Security Built-in**: Automatic protection against malicious input
+
+---
+
+## 🧠 Enhanced JSON Error Diagnostics
+
+**NEW in v2.5.0:** When JSON validation fails, the SQLite MCP Server provides intelligent, contextual error messages with specific guidance to help developers quickly identify and fix complex JSON validation issues.
+
+### Intelligent Error Analysis
+
+The enhanced error diagnostics system analyzes JSON validation failures and provides:
+
+- **Error Type Classification**: Categorizes errors as structural, security, or encoding issues
+- **Contextual Guidance**: Specific suggestions based on the type of validation failure
+- **Security Warnings**: Detects potential SQL injection patterns in JSON strings
+- **Position Information**: Line and column details for syntax errors when available
+
+### Error Response Format
+
+When JSON validation fails, you receive a comprehensive error response:
+
+```javascript
+// Example: Invalid JSON with unquoted keys
+validate_json('{key_without_quotes: "value"}')
+
+// Enhanced error response:
+{
+  "valid": false,
+  "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+  "enhanced_message": "JSON validation failed (structural_syntax): Expecting property name enclosed in double quotes...",
+  "error_context": {
+    "auto_normalization_attempted": false,
+    "error_type": "structural_syntax",
+    "security_concern": false,
+    "suggestions": [
+      "Ensure all object keys are properly quoted strings",
+      "Check for missing colons (:) between keys and values", 
+      "Verify proper key-value pair structure: \"key\": \"value\"",
+      "Ensure all strings are enclosed in double quotes (not single quotes)",
+      "Check for escaped quotes within string values",
+      "Verify that all object keys are properly quoted strings",
+      "Check syntax around line 1",
+      "Use a JSON validator tool to identify the exact syntax error"
+    ],
+    "documentation": "See JSON specification: https://www.json.org/"
+  }
+}
+```
+
+### Error Categories
+
+**🔧 Structural Issues**
+- Missing quotes around object keys
+- Missing colons between keys and values
+- Unclosed strings or brackets
+- Invalid escape sequences
+- Trailing commas in objects/arrays
+
+**🛡️ Security Warnings**
+- Potential SQL injection patterns detected
+- Suspicious comment patterns (-- or /* */)
+- Multiple statement attempts
+- UNION query patterns
+- Database command keywords
+
+**📝 Encoding Problems**
+- Invalid UTF-8 character sequences
+- Unescaped control characters
+- Binary data in JSON strings
+- Character encoding mismatches
+
+### Example Error Scenarios
+
+**Structural Syntax Error:**
+```javascript
+validate_json('{"missing_colon" "value"}')
+// Returns: structural_syntax error with colon-specific suggestions
+```
+
+**Security Concern Detection:**
+```javascript
+validate_json('{"data": "value"; DROP TABLE users; --"}')
+// Returns: security_concern: true with injection warning
+```
+
+**Encoding Issue:**
+```javascript
+validate_json('{"text": "invalid\x00control"}')
+// Returns: encoding_issue with character escape guidance
+```
+
+### Integration with Auto-Normalization
+
+The enhanced error diagnostics work seamlessly with JSON auto-normalization:
+
+1. **First Attempt**: Try to auto-normalize Python-style JSON
+2. **Validation Check**: Validate the normalized JSON
+3. **Enhanced Error Response**: If validation fails, provide detailed context
+4. **Security Screening**: Check for malicious patterns during normalization
+
+### Benefits for Development Teams
+
+- ✅ **Faster Debugging**: Specific error guidance reduces troubleshooting time
+- ✅ **Security Awareness**: Automatic detection of potential injection attempts
+- ✅ **Educational Value**: Learn proper JSON formatting through contextual suggestions
+- ✅ **Comprehensive Coverage**: Handles complex edge cases and nested structures
+- ✅ **AI-Friendly**: Structured error responses perfect for AI assistants
 
 ---
 
@@ -987,11 +1094,12 @@ create_table({
 
 #### Diagnostic Tools
 
-- **`validate_json`**: Validate JSON string and provide detailed feedback
+- **`validate_json`**: Validate JSON string with enhanced error diagnostics and contextual guidance
   ```javascript
   validate_json({
     "json_str": '{"key": "value", "array": [1, 2, 3]}'
   })
+  // Returns: validation status, enhanced error messages, security warnings, and fix suggestions
   ```
 
 ### JSONB Binary Storage
