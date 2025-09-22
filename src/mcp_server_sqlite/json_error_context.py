@@ -428,6 +428,17 @@ def _add_general_suggestions(
 ) -> None:
     """Add general suggestions based on JSON characteristics."""
     
+    # Check for security patterns regardless of error type
+    suspicious_patterns = _detect_suspicious_patterns(original_json)
+    if suspicious_patterns:
+        context['security_concern'] = True
+        context['suggestions'].extend([
+            'WARNING: Potential security risk detected in JSON content',
+            'Review content for SQL injection patterns or malicious code',
+            'Ensure user input is properly sanitized before processing'
+        ])
+        context['error_details']['security_patterns'] = suspicious_patterns
+    
     # Large JSON suggestion
     if len(original_json) > 10000:
         context['suggestions'].append(
