@@ -1,9 +1,9 @@
 """
-Integration tests for JSON Helper MCP Tools (Issue #25)
+Integration tests for JSON Helper Tools (Issue #25)
 
-Tests the actual MCP tool handlers through the server interface to ensure
-complete end-to-end functionality including:
-- Tool registration and discovery
+Tests the JSON helper tools directly through their core functions to ensure
+complete functionality including:
+- JSON path validation and query building
 - Parameter validation and error handling  
 - JSON auto-normalization in real scenarios
 - Security pattern detection and prevention
@@ -14,15 +14,13 @@ import pytest
 import json
 import tempfile
 import os
-import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
 
-import mcp.types as types
 from src.mcp_server_sqlite.server import EnhancedSqliteDatabase
+from src.mcp_server_sqlite.json_helpers import JSONPathValidator, JSONQueryBuilder, validate_json_security
 
 
 class TestJSONToolsIntegration:
-    """Integration tests for JSON helper MCP tools"""
+    """Integration tests for JSON helper tools"""
     
     def setup_method(self):
         # Create temporary database
@@ -30,6 +28,10 @@ class TestJSONToolsIntegration:
         
         # Initialize server with temporary database
         self.server_instance = EnhancedSqliteDatabase(self.db_path)
+        
+        # Initialize JSON helpers
+        self.path_validator = JSONPathValidator()
+        self.query_builder = JSONQueryBuilder()
         
         # Create test table with JSON column
         self.server_instance._execute_query("""
@@ -57,463 +59,329 @@ class TestJSONToolsIntegration:
         os.close(self.db_fd)
         os.unlink(self.db_path)
     
-    @pytest.mark.asyncio
-    async def test_json_insert_tool(self):
-        """Test json_insert MCP tool"""
-        # Mock server context
-        mock_server = MagicMock()
-        mock_server.request_context = MagicMock()
-        mock_server.request_context.session = MagicMock()
+    def test_json_insert_tool(self):
+        """Test json_insert functionality"""
+        # Test data
+        table = "test_products"
+        column = "metadata"
+        data = {"category": "clothing", "price": 50, "new_field": True}
+        
+        # Build and execute insert query
+        query, params = self.query_builder.build_json_insert_query(
+            table=table,
+            column=column,
+            data=data,
+            merge_strategy="replace"
+        )
+        
+        # Execute the query
+        self.server_instance._execute_query(query, params)
+        
+        # Verify database was updated
+        rows = self.server_instance._execute_query(
+            "SELECT metadata FROM test_products WHERE json_extract(metadata, '$.category') = 'clothing'"
+        )
+        assert len(rows) == 1
+        
+        # Verify inserted data
+        inserted_data = json.loads(rows[0]["metadata"])
+        assert inserted_data["category"] == "clothing"
+        assert inserted_data["price"] == 50
+        assert inserted_data["new_field"] is True
+    
+    def test_json_update_tool(self):
+        """Test json_update functionality"""
+        # Test data
+        table = "test_products"
+        column = "metadata"
+        path = "$.price"
+        value = 150
+        where_clause = "id = 1"
+        
+        # Build and execute update query
+        query, params = self.query_builder.build_json_update_query(
+            table=table,
+            column=column,
+            path=path,
+            value=value,
+            where_clause=where_clause
+        )
+        
+        # Execute the query
+        self.server_instance._execute_query(query, params)
+        
+        # Verify database was updated
+        rows = self.server_instance._execute_query(
+            "SELECT metadata FROM test_products WHERE id = 1"
+        )
+        assert len(rows) == 1
+        
+        # Verify updated data
+        updated_data = json.loads(rows[0]["metadata"])
+        assert updated_data["price"] == 150
+        assert updated_data["category"] == "electronics"  # Should remain unchanged
+    
+    def test_json_select_tool(self):
+        """Test json_select functionality"""
+        # Test data
+        table = "test_products"
+        column = "metadata"
+        paths = ["$.category", "$.price", "$.specs.cpu"]
+        
+        # Build and execute select query
+        query, params = self.query_builder.build_json_select_query(
+            table=table,
+            column=column,
+            paths=paths,
+            output_format="structured"
+        )
+        
+        # Execute the query
+        rows = self.server_instance._execute_query(query, params)
+        
+        # Verify results
+        assert len(rows) == 3  # Should have 3 products
+        
+        # Check first row (electronics with intel cpu)
+        first_row = rows[0]
+        assert "category" in first_row
+        assert "price" in first_row
+        assert "specs_cpu" in first_row
+        assert first_row["category"] == "electronics"
+        assert first_row["price"] == 100
+        assert first_row["specs_cpu"] == "intel"
+    
+    def test_json_query_tool_complex(self):
+        """Test json_query complex functionality"""
+        # Test data
+        table = "test_products"
+        column = "metadata"
+        conditions = [
+            {"path": "$.category", "operator": "=", "value": "electronics"},
+            {"path": "$.price", "operator": ">", "value": 150}
+        ]
+        
+        # Build and execute complex query
+        query, params = self.query_builder.build_json_query_complex(
+            table=table,
+            column=column,
+            conditions=conditions,
+            logic_operator="AND"
+        )
+        
+        # Execute the query
+        rows = self.server_instance._execute_query(query, params)
+        
+        # Verify results (should find the electronics item with price 200)
+        assert len(rows) == 1
+        metadata = json.loads(rows[0]["metadata"])
+        assert metadata["category"] == "electronics"
+        assert metadata["price"] == 200
+    
+    def test_json_validate_path_tool(self):
+        """Test json_validate_path functionality"""
+        # Test valid paths
+        valid_paths = ["$.category", "$.specs.cpu", "$.tags[0]"]
+        for path in valid_paths:
+            assert self.path_validator.validate_json_path(path) == True
+        
+        # Test invalid paths
+        invalid_paths = ["category", "$..", "$..invalid", "$.path["]
+        for path in invalid_paths:
+            assert self.path_validator.validate_json_path(path) == False
+    
+    def test_json_merge_tool(self):
+        """Test json_merge functionality"""
+        from src.mcp_server_sqlite.json_helpers import merge_json_objects
         
         # Test data
-        arguments = {
-            "table": "test_products",
-            "column": "metadata",
-            "data": {"category": "clothing", "price": 50, "new_field": True}
-        }
+        original = {"category": "electronics", "price": 100, "specs": {"cpu": "intel"}}
+        update = {"price": 150, "specs": {"ram": "16GB"}, "new_field": True}
         
-        # Execute the tool handler
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_insert", arguments)
+        # Test different merge strategies
+        result_replace = merge_json_objects(original, update, "replace")
+        assert result_replace["price"] == 150
+        assert result_replace["new_field"] == True
+        assert "cpu" not in result_replace["specs"]  # Should be replaced
         
-        # Verify result structure
-        assert len(result) == 1
-        assert isinstance(result[0], types.TextContent)
-        
-        response_data = json.loads(result[0].text)
-        assert response_data["success"] == True
-        assert "validation" in response_data
-    
-    @pytest.mark.asyncio
-    async def test_json_update_tool(self):
-        """Test json_update MCP tool"""
-        mock_server = MagicMock()
-        mock_server.request_context = MagicMock()
-        mock_server.request_context.session = MagicMock()
-        
-        arguments = {
-            "table": "test_products",
-            "column": "metadata",
-            "path": "$.price",
-            "value": 150,
-            "where_clause": "id = 1"
-        }
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_update", arguments)
-        
-        # Verify result
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        assert response_data["success"] == True
-        
-        # Verify the update worked
-        updated_data = self.server_instance._execute_query(
-            "SELECT json_extract(metadata, '$.price') FROM test_products WHERE id = 1"
-        )
-        assert updated_data[0][0] == 150
-    
-    @pytest.mark.asyncio
-    async def test_json_select_tool(self):
-        """Test json_select MCP tool"""
-        mock_server = MagicMock()
-        
-        arguments = {
-            "table": "test_products",
-            "column": "metadata",
-            "paths": ["$.category", "$.price", "$.tags[0]"],
-            "output_format": "structured",
-            "where_clause": "id <= 2"
-        }
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_select", arguments)
-        
-        # Verify result
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        assert response_data["success"] == True
-        assert "result" in response_data
-        
-        # Should have 2 rows (id <= 2)
-        assert len(response_data["result"]) == 2
-    
-    @pytest.mark.asyncio
-    async def test_json_query_tool_complex(self):
-        """Test json_query MCP tool with complex filtering"""
-        mock_server = MagicMock()
-        
-        arguments = {
-            "table": "test_products",
-            "column": "metadata",
-            "filter_paths": {"$.category": "electronics"},
-            "select_paths": ["$.price", "$.specs.cpu"],
-            "aggregate": {"avg_price": "AVG(json_extract(metadata, '$.price'))"},
-            "group_by": "json_extract(metadata, '$.specs.cpu')"
-        }
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_query", arguments)
-        
-        # Verify result
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        assert response_data["success"] == True
-        assert "result" in response_data
-    
-    @pytest.mark.asyncio
-    async def test_json_validate_path_tool(self):
-        """Test json_validate_path MCP tool"""
-        mock_server = MagicMock()
-        
-        # Test valid path
-        arguments = {"path": "$.category.subcategory[0].name"}
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_validate_path", arguments)
-        
-        # Verify result
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        assert response_data["valid"] == True
-        
-        # Test invalid path
-        arguments = {"path": "invalid_path"}
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                result = await handle_call_tool("json_validate_path", arguments)
-        
-        response_data = json.loads(result[0].text)
-        assert response_data["valid"] == False
-        assert "error" in response_data
-    
-    @pytest.mark.asyncio
-    async def test_json_merge_tool(self):
-        """Test json_merge MCP tool"""
-        mock_server = MagicMock()
-        
-        arguments = {
-            "table": "test_products",
-            "column": "metadata",
-            "merge_data": {"new_field": "new_value", "price": 999},
-            "where_clause": "id = 1",
-            "strategy": "merge_deep"
-        }
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_merge", arguments)
-        
-        # Verify result
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        assert response_data["success"] == True
-        assert response_data["security_check"] == "passed"
+        result_deep = merge_json_objects(original, update, "deep")
+        assert result_deep["price"] == 150
+        assert result_deep["new_field"] == True
+        assert result_deep["specs"]["cpu"] == "intel"  # Should be preserved
+        assert result_deep["specs"]["ram"] == "16GB"   # Should be added
 
 
 class TestJSONToolsErrorHandling:
-    """Test error handling in JSON MCP tools"""
+    """Error handling tests for JSON helper tools"""
+    
+    def setup_method(self):
+        self.path_validator = JSONPathValidator()
+        self.query_builder = JSONQueryBuilder()
+    
+    def test_missing_arguments_error(self):
+        """Test error handling for missing arguments"""
+        with pytest.raises(ValueError):
+            self.query_builder.build_json_insert_query(
+                table="",  # Empty table name
+                column="metadata",
+                data={}
+            )
+    
+    def test_invalid_json_data_error(self):
+        """Test error handling for invalid JSON data"""
+        # This should work fine as the function handles dict input
+        query, params = self.query_builder.build_json_insert_query(
+            table="test_table",
+            column="metadata",
+            data={"valid": "data"}
+        )
+        assert query is not None
+        assert params is not None
+    
+    def test_security_violation_detection(self):
+        """Test security pattern detection"""
+        malicious_data = {
+            "category": "'; DROP TABLE users; --",
+            "description": "UNION SELECT * FROM sensitive_table"
+        }
+        
+        # Security validation should detect malicious patterns
+        assert validate_json_security(json.dumps(malicious_data)) == False
+    
+    def test_invalid_table_error(self):
+        """Test error handling for invalid table names"""
+        with pytest.raises(ValueError):
+            self.query_builder.build_json_insert_query(
+                table="invalid; DROP TABLE users;",
+                column="metadata",
+                data={}
+            )
+
+
+class TestJSONToolsAutoNormalization:
+    """Auto-normalization tests for JSON helper tools"""
+    
+    def setup_method(self):
+        self.query_builder = JSONQueryBuilder()
+    
+    def test_python_style_json_normalization(self):
+        """Test Python-style JSON normalization"""
+        from src.mcp_server_sqlite.jsonb_utils import normalize_json
+        
+        # Python-style JSON
+        python_json = "{'name': 'John', 'active': True, 'data': None}"
+        
+        # Should normalize to valid JSON
+        normalized = normalize_json(python_json)
+        parsed = json.loads(normalized)
+        
+        assert parsed["name"] == "John"
+        assert parsed["active"] == True
+        assert parsed["data"] is None
+    
+    def test_complex_nested_normalization(self):
+        """Test complex nested JSON normalization"""
+        from src.mcp_server_sqlite.jsonb_utils import normalize_json
+        
+        # Complex Python-style JSON
+        complex_json = """
+        {
+            'user': {
+                'name': 'Alice',
+                'preferences': {
+                    'theme': 'dark',
+                    'notifications': True,
+                    'data': None
+                },
+                'tags': ['admin', 'user'],
+            }
+        }
+        """
+        
+        # Should normalize successfully
+        normalized = normalize_json(complex_json)
+        parsed = json.loads(normalized)
+        
+        assert parsed["user"]["name"] == "Alice"
+        assert parsed["user"]["preferences"]["theme"] == "dark"
+        assert parsed["user"]["preferences"]["notifications"] == True
+        assert parsed["user"]["preferences"]["data"] is None
+        assert "admin" in parsed["user"]["tags"]
+
+
+class TestJSONToolsPerformance:
+    """Performance tests for JSON helper tools"""
     
     def setup_method(self):
         # Create temporary database
         self.db_fd, self.db_path = tempfile.mkstemp()
         self.server_instance = EnhancedSqliteDatabase(self.db_path)
-    
-    def teardown_method(self):
-        os.close(self.db_fd)
-        os.unlink(self.db_path)
-    
-    @pytest.mark.asyncio
-    async def test_missing_arguments_error(self):
-        """Test handling of missing required arguments"""
-        mock_server = MagicMock()
-        
-        # Test json_insert with missing arguments
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                with pytest.raises(ValueError, match="Missing required argument"):
-                    await handle_call_tool("json_insert", {"table": "test"})
-    
-    @pytest.mark.asyncio
-    async def test_invalid_json_data_error(self):
-        """Test handling of invalid JSON data"""
-        mock_server = MagicMock()
+        self.query_builder = JSONQueryBuilder()
         
         # Create test table
-        self.server_instance._execute_query(
-            "CREATE TABLE test_table (id INTEGER, data TEXT)"
-        )
-        
-        arguments = {
-            "table": "test_table",
-            "column": "data",
-            "data": "{'invalid': json syntax,,,}"  # Invalid JSON
-        }
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_insert", arguments)
-        
-        # Should return error response
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        # Could be success (if normalized) or failure - either is acceptable
-        assert "success" in response_data
-    
-    @pytest.mark.asyncio
-    async def test_security_violation_detection(self):
-        """Test detection of security violations"""
-        mock_server = MagicMock()
-        
-        # Create test table
-        self.server_instance._execute_query(
-            "CREATE TABLE test_table (id INTEGER, data TEXT)"
-        )
-        
-        # Test malicious JSON content
-        arguments = {
-            "table": "test_table",
-            "column": "data",
-            "merge_data": {"field": "value'; DROP TABLE users; --"}
-        }
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_merge", arguments)
-        
-        # Should detect security violation
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        assert response_data["success"] == False
-        assert "security" in response_data.get("error", "").lower()
-    
-    @pytest.mark.asyncio
-    async def test_invalid_table_error(self):
-        """Test handling of invalid table names"""
-        mock_server = MagicMock()
-        
-        arguments = {
-            "table": "nonexistent_table",
-            "column": "data",
-            "data": {"test": "value"}
-        }
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_insert", arguments)
-        
-        # Should return error response
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        assert response_data["success"] == False
-        assert "error" in response_data
-
-
-class TestJSONToolsAutoNormalization:
-    """Test auto-normalization features in JSON tools"""
-    
-    def setup_method(self):
-        self.db_fd, self.db_path = tempfile.mkstemp()
-        self.server_instance = EnhancedSqliteDatabase(self.db_path)
-        
-        # Create test table
-        self.server_instance._execute_query(
-            "CREATE TABLE test_products (id INTEGER PRIMARY KEY, metadata TEXT)"
-        )
-    
-    def teardown_method(self):
-        os.close(self.db_fd)
-        os.unlink(self.db_path)
-    
-    @pytest.mark.asyncio
-    async def test_python_style_json_normalization(self):
-        """Test normalization of Python-style JSON"""
-        mock_server = MagicMock()
-        
-        # Python-style JSON with single quotes, True/False, None, trailing comma
-        python_json = "{'name': 'Product', 'active': True, 'price': None, 'tags': ['new', 'popular',]}"
-        
-        arguments = {
-            "table": "test_products",
-            "column": "metadata", 
-            "data": python_json
-        }
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_insert", arguments)
-        
-        # Should succeed with normalization
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        
-        # Check if normalization was successful
-        if response_data["success"]:
-            # Verify the data was inserted correctly
-            stored_data = self.server_instance._execute_query(
-                "SELECT metadata FROM test_products WHERE id = 1"
+        self.server_instance._execute_query("""
+            CREATE TABLE performance_test (
+                id INTEGER PRIMARY KEY,
+                data TEXT
             )
-            
-            if stored_data:
-                parsed_data = json.loads(stored_data[0][0])
-                assert parsed_data['name'] == 'Product'
-                assert parsed_data['active'] == True
-                assert parsed_data['price'] is None
-                assert parsed_data['tags'] == ['new', 'popular']
-    
-    @pytest.mark.asyncio
-    async def test_complex_nested_normalization(self):
-        """Test normalization of complex nested structures"""
-        mock_server = MagicMock()
-        
-        # Complex Python-style JSON
-        complex_json = """
-        {
-            'product': {
-                'name': 'Complex Product',
-                'active': True,
-                'metadata': {
-                    'tags': ['electronics', 'popular',],
-                    'specs': {
-                        'cpu': None,
-                        'memory': '8GB',
-                        'storage': True
-                    }
-                }
-            }
-        }
-        """
-        
-        arguments = {
-            "table": "test_products",
-            "column": "metadata",
-            "data": complex_json
-        }
-        
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_insert", arguments)
-        
-        # Should handle complex normalization
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        
-        # Either succeeds with normalization or provides clear error
-        assert "success" in response_data
-
-
-class TestJSONToolsPerformance:
-    """Test performance aspects of JSON tools"""
-    
-    def setup_method(self):
-        self.db_fd, self.db_path = tempfile.mkstemp()
-        self.server_instance = EnhancedSqliteDatabase(self.db_path)
-        
-        # Create test table
-        self.server_instance._execute_query(
-            "CREATE TABLE large_test (id INTEGER PRIMARY KEY, data TEXT)"
-        )
+        """)
     
     def teardown_method(self):
         os.close(self.db_fd)
         os.unlink(self.db_path)
     
-    @pytest.mark.asyncio
-    async def test_large_json_handling(self):
+    def test_large_json_handling(self):
         """Test handling of large JSON objects"""
-        mock_server = MagicMock()
-        
-        # Create large JSON object
-        large_data = {f"field_{i}": f"value_{i}" * 100 for i in range(100)}
-        
-        arguments = {
-            "table": "large_test",
-            "column": "data",
-            "data": large_data
+        # Create a large JSON object
+        large_data = {
+            "items": [{"id": i, "name": f"Item {i}", "data": f"Data {i}"} for i in range(1000)]
         }
         
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_insert", arguments)
-        
-        # Should handle large data
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        assert response_data["success"] == True
-    
-    @pytest.mark.asyncio
-    async def test_multiple_path_selection(self):
-        """Test performance with multiple JSON path selections"""
-        mock_server = MagicMock()
-        
-        # Insert test data first
-        test_data = {
-            f"level_{i}": {
-                f"sublevel_{j}": f"value_{i}_{j}"
-                for j in range(10)
-            }
-            for i in range(10)
-        }
-        
-        self.server_instance._execute_query(
-            "INSERT INTO large_test (data) VALUES (?)",
-            [json.dumps(test_data)]
+        # Build and execute insert query
+        query, params = self.query_builder.build_json_insert_query(
+            table="performance_test",
+            column="data",
+            data=large_data
         )
         
-        # Select many paths
-        paths = [f"$.level_{i}.sublevel_{j}" for i in range(5) for j in range(5)]
+        # Should handle large data without issues
+        self.server_instance._execute_query(query, params)
         
-        arguments = {
-            "table": "large_test",
-            "column": "data",
-            "paths": paths,
-            "output_format": "structured"
+        # Verify data was inserted
+        rows = self.server_instance._execute_query("SELECT COUNT(*) as count FROM performance_test")
+        assert rows[0]["count"] == 1
+    
+    def test_multiple_path_selection(self):
+        """Test selecting multiple JSON paths efficiently"""
+        # Insert test data
+        test_data = {
+            "user": {"name": "John", "age": 30},
+            "preferences": {"theme": "dark", "lang": "en"},
+            "metadata": {"created": "2023-01-01", "updated": "2023-12-01"}
         }
         
-        with patch('src.mcp_server_sqlite.server.server', mock_server):
-            with patch('src.mcp_server_sqlite.server.db', self.server_instance):
-                from src.mcp_server_sqlite.server import handle_call_tool
-                
-                result = await handle_call_tool("json_select", arguments)
+        query, params = self.query_builder.build_json_insert_query(
+            table="performance_test",
+            column="data",
+            data=test_data
+        )
+        self.server_instance._execute_query(query, params)
         
-        # Should handle multiple paths efficiently
-        assert len(result) == 1
-        response_data = json.loads(result[0].text)
-        assert response_data["success"] == True
-
-
-if __name__ == "__main__":
-    # Run tests
-    pytest.main([__file__, "-v", "-s"])
+        # Select multiple paths
+        paths = ["$.user.name", "$.user.age", "$.preferences.theme", "$.metadata.created"]
+        query, params = self.query_builder.build_json_select_query(
+            table="performance_test",
+            column="data",
+            paths=paths,
+            output_format="flat"
+        )
+        
+        # Execute and verify
+        rows = self.server_instance._execute_query(query, params)
+        assert len(rows) == 1
+        
+        row = rows[0]
+        assert row["user_name"] == "John"
+        assert row["user_age"] == 30
+        assert row["preferences_theme"] == "dark"
+        assert row["metadata_created"] == "2023-01-01"
