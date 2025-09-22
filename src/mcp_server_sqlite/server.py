@@ -16,7 +16,7 @@ from pydantic import AnyUrl
 from typing import Any, Dict, List, Optional, Union
 
 from .sqlite_version import check_sqlite_version
-from .jsonb_utils import convert_to_jsonb, convert_from_jsonb, normalize_json
+from .jsonb_utils import convert_to_jsonb, convert_from_jsonb, normalize_json, validate_json
 from .db_integration import DatabaseIntegration
 from .error_handler import SqliteErrorHandler
 from .json_logger import JsonLogger
