@@ -294,7 +294,7 @@ python test_runner.py --full
 ================================================================
 
 🔍 Environment Detection:
-  ✅ SQLite 3.50.2 (JSONB supported)
+  ✅ SQLite 3.50.4 (JSONB supported)
   ✅ Python 3.12.11  
   ✅ MCP 1.14.0
 
@@ -351,7 +351,7 @@ cd tests && python test_sql_injection.py
 ### 📋 Installation Requirements
 
 * **Python 3.10+** – required runtime
-* **SQLite 3.45.0+** – with JSONB support (current: 3.50.2)
+* **SQLite 3.45.0+** – with JSONB support (current: 3.50.4)
 * **MCP 1.14.0+** – Model Context Protocol library
 
 **Optional (advanced users):**

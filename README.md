@@ -55,7 +55,7 @@ python test_runner.py --full
 ================================================================
 
 🔍 Environment Detection:
-  ✅ SQLite 3.50.2 (JSONB supported)
+  ✅ SQLite 3.50.4 (JSONB supported)
   ✅ Python 3.12.11  
   ✅ MCP 1.14.0
 
