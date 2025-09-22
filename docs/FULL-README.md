@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-*Last Updated: September 20, 2025 4:13 PM EST*
+*Last Updated: September 21, 2025 9:57 PM EST*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)

@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-*Last Updated: September 22, 2025 1:30 AM EST – v2.5.0*
+*Last Updated: September 21, 2025 9:57 PM EST*
 
 *Enterprise-grade SQLite with AI-native JSON auto-normalization – v2.5.0*
 
