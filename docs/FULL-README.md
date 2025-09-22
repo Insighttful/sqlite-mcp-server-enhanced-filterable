@@ -1,10 +1,10 @@
 # SQLite MCP Server
 
-*Last Updated: September 20, 2025 4:13 PM EST*
+*Last Updated: September 22, 2025 - v2.6.0 JSON Helper Tools Release*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-6.0-green)
+![Version](https://img.shields.io/badge/version-2.6.0-green)
 [![GitHub Stars](https://img.shields.io/github/stars/neverinfamous/sqlite-mcp-server?style=social)](https://github.com/neverinfamous/sqlite-mcp-server)
 
 ---
@@ -34,6 +34,7 @@
   - [🔧 Tools](#tools)
   - [💾 JSONB Binary Storage](#jsonb-binary-storage)
   - [✅ JSON Validation and JSONB Support](#json-validation-and-jsonb-support)
+  - [🎯 JSON Helper Tools](#-json-helper-tools) - NEW in v2.6.0
   - [🔒 Transaction Safety](#transaction-safety)
   - [🔗 Foreign Key Constraint Enforcement](#foreign-key-constraint-enforcement)
 
@@ -90,6 +91,7 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 
 ## ⭐ Key Features
 
+* **JSON Helper Tools Suite (NEW v2.6.0)**: 6 specialized JSON tools providing complete abstraction of SQLite JSON functions with automatic parameter serialization, intelligent auto-normalization, and enhanced error diagnostics
 * **Advanced Text Processing**: Comprehensive text analysis toolkit with 8 specialized tools: PCRE regex extraction/replacement, fuzzy matching with Levenshtein distance, phonetic matching (Soundex/Metaphone), text similarity analysis (Cosine/Jaccard), normalization operations, pattern validation, advanced multi-method search, and comprehensive text validation
 * **Statistical Analysis Library**: Comprehensive statistical functions for data analysis including descriptive statistics, percentile analysis, and time series analysis
 * **JSONB Binary Storage**: Efficient binary JSON storage for improved performance and reduced storage requirements
@@ -138,6 +140,16 @@ The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn 
 | `restore_database` | Restore database from backup files |
 | `verify_backup` | Verify integrity of backup files |
 | `pragma_settings` | Get/set SQLite PRAGMA configuration settings |
+
+#### **JSON Helper Tools** (6 tools) - NEW in v2.6.0
+| Tool | Description |
+|------|-------------|
+| `json_insert` | Insert JSON data with automatic serialization and validation |
+| `json_update` | Update JSON fields by path with precision targeting |
+| `json_select` | Extract JSON data with flexible output formats |
+| `json_query_complex` | Advanced JSON filtering and querying operations |
+| `json_merge` | Intelligent JSON object merging with conflict resolution |
+| `json_validate_security` | Security-focused JSON validation with threat detection |
 
 #### **Advanced PRAGMA Operations** (5 tools)
 | Tool | Description |
@@ -274,8 +286,11 @@ This project is based on the original SQLite MCP Server from the [Model Context 
 **Test all 73 tools in 30 seconds:**
 
 ```bash
-# Quick smoke test
+# Quick smoke test (includes JSON helper tools)
 python test_runner.py --quick
+
+# Test JSON helper tools specifically
+python test_runner.py --quick --json
 
 # Standard comprehensive test (recommended)
 python test_runner.py --standard
@@ -291,15 +306,23 @@ python test_runner.py --full
 
 🔍 Environment Detection:
   ✅ SQLite 3.50.4 (JSONB supported)
-  ✅ Python 3.12.11  
+  ✅ Python 3.12.11
   ✅ MCP 1.14.0
 
-📊 Testing 73 Tools across 13 categories...
+📊 Testing 73 Tools across 14 categories...
 
-✅ Core Database Operations (8/8 passed)
-✅ JSON Operations (12/12 passed)  
+✅ Core Database Operations (15/15 passed)
+✅ JSON Helper Tools (6/6 passed) - NEW in v2.6.0
+✅ JSON Operations (6/6 passed)
 ✅ Text Processing (8/8 passed)
+✅ Statistical Analysis (8/8 passed)
+✅ Advanced PRAGMA Operations (5/5 passed)
 🎉 SUCCESS: 73/73 tools tested successfully!
+
+🎯 JSON Tools Status: ACTIVE
+✅ 6 JSON helper tools: OPERATIONAL
+✅ Auto-normalization: ENABLED
+✅ Parameter serialization: ACTIVE
 ```
 
 ### 🛡️ **Security Testing - SQL Injection Protection**
@@ -846,10 +869,17 @@ write_query({
   "params": ["Laptop", 999.99, "electronics"]
 })
 
-// ✅ NEW: Automatic JSON serialization for objects/arrays
+// ✅ v2.6.0: Enhanced automatic JSON serialization for objects/arrays
 write_query({
   "query": "INSERT INTO table_name (json_data, tags) VALUES (?, ?)",
   "params": [{"key": "value", "nested": {"data": "example"}}, ["tag1", "tag2", "tag3"]]
+})
+
+// ✅ v2.6.0: JSON Helper Tools provide even simpler syntax
+json_insert({
+  "table": "table_name",
+  "column": "json_data",
+  "data": {"key": "value", "nested": {"data": "example"}}
 })
 
 // ✅ SECURE: Table creation with parameters
@@ -970,6 +1000,241 @@ The SQLite MCP Server includes comprehensive JSON validation capabilities:
    - Attempts to repair malformed JSON when found
    - Preserves as much data as possible during repairs
    - Records repair attempts in maintenance logs
+
+---
+
+## 🎯 JSON Helper Tools
+
+*New in v2.6.0 - Complete JSON Operations Suite*
+
+The SQLite MCP Server v2.6.0 introduces 6 specialized JSON helper tools that provide a complete abstraction layer over SQLite's JSON functions. These tools eliminate the complexity of writing raw JSON SQL and provide automatic parameter serialization, intelligent auto-normalization, and enhanced error diagnostics.
+
+### 🚀 Key Capabilities
+
+* **Direct JSON Operations**: Complete abstraction of complex SQLite JSON functions
+* **Automatic Parameter Serialization**: Pass JavaScript objects directly without manual JSON.stringify()
+* **Intelligent Auto-Normalization**: Automatic repair of common JSON formatting issues
+* **Enhanced Error Diagnostics**: Contextual, actionable error messages with security alerts
+* **Backward Compatibility**: All existing JSON operations continue to work unchanged
+* **Performance Optimized**: Efficient JSON path validation and query building
+
+### 🔧 Available JSON Helper Tools
+
+#### **`json_insert`** - Insert JSON Data with Validation
+Insert JSON data with automatic serialization and comprehensive validation:
+
+```javascript
+// Direct object insertion - automatic serialization
+json_insert({
+  "table": "products",
+  "column": "metadata",
+  "data": {
+    "name": "Laptop",
+    "category": "electronics",
+    "specs": {"cpu": "Intel i7", "ram": "16GB"},
+    "tags": ["new", "popular"]
+  },
+  "where_clause": "id = 123"  // Optional: update existing row
+})
+
+// String data with validation
+json_insert({
+  "table": "users", 
+  "column": "profile",
+  "data": '{"name": "John", "active": true}',
+  "validate": true  // Optional: enable strict validation
+})
+```
+
+#### **`json_update`** - Update JSON Fields by Path
+Update specific JSON fields with precision targeting:
+
+```javascript
+// Update nested JSON values
+json_update({
+  "table": "products",
+  "column": "metadata",
+  "path": "$.specs.ram",
+  "value": "32GB",
+  "where_clause": "id = 123"
+})
+
+// Update array elements
+json_update({
+  "table": "products", 
+  "column": "metadata",
+  "path": "$.tags[0]",
+  "value": "featured",
+  "where_clause": "category = 'electronics'"
+})
+```
+
+#### **`json_select`** - Extract JSON Data with Flexible Output
+Extract JSON data with multiple output format options:
+
+```javascript
+// Extract specific paths
+json_select({
+  "table": "products",
+  "column": "metadata", 
+  "paths": ["$.name", "$.category", "$.specs.cpu"],
+  "where_clause": "active = 1",
+  "format": "objects"  // Options: objects, arrays, flat
+})
+
+// Extract with aliasing
+json_select({
+  "table": "users",
+  "column": "profile",
+  "paths": {
+    "user_name": "$.name",
+    "user_email": "$.email", 
+    "is_active": "$.active"
+  },
+  "format": "flat"
+})
+```
+
+#### **`json_query_complex`** - Advanced JSON Filtering
+Advanced JSON filtering and querying operations:
+
+```javascript
+// Complex JSON-based filtering
+json_query_complex({
+  "table": "products",
+  "column": "metadata",
+  "filters": [
+    {"path": "$.category", "operator": "=", "value": "electronics"},
+    {"path": "$.specs.ram", "operator": ">=", "value": "16GB"},
+    {"path": "$.tags", "operator": "contains", "value": "popular"}
+  ],
+  "logic": "AND",
+  "select_paths": ["$.name", "$.price", "$.specs"]
+})
+
+// JSON array operations
+json_query_complex({
+  "table": "events",
+  "column": "data",
+  "filters": [
+    {"path": "$.participants", "operator": "array_length", "value": "> 10"},
+    {"path": "$.status", "operator": "in", "value": ["active", "pending"]}
+  ]
+})
+```
+
+#### **`json_merge`** - Intelligent JSON Object Merging
+Merge JSON objects with configurable conflict resolution:
+
+```javascript
+// Merge with conflict resolution
+json_merge({
+  "table": "users",
+  "column": "profile", 
+  "merge_data": {
+    "preferences": {"theme": "dark", "notifications": true},
+    "last_login": "2025-09-22T10:00:00Z"
+  },
+  "strategy": "deep_merge",  // Options: replace, merge, deep_merge
+  "where_clause": "id = 456"
+})
+
+// Conditional merging
+json_merge({
+  "table": "products",
+  "column": "metadata",
+  "merge_data": {"updated_at": "2025-09-22", "version": 2},
+  "strategy": "merge",
+  "condition": "$.version < 2"  // Only merge if condition is true
+})
+```
+
+#### **`json_validate_security`** - Security-Focused JSON Validation
+Advanced JSON validation with security threat detection:
+
+```javascript
+// Comprehensive security validation
+json_validate_security({
+  "json_data": '{"user": "admin", "permissions": ["read", "write"]}',
+  "check_injection": true,    // SQL injection patterns
+  "check_xss": true,         // XSS attack vectors  
+  "check_size": true,        // Size limits
+  "max_depth": 10,           // Nesting depth limit
+  "max_keys": 100            // Maximum keys per object
+})
+
+// Batch validation
+json_validate_security({
+  "json_array": [
+    '{"name": "John"}',
+    '{"name": "Jane", "role": "admin"}',
+    '{"data": {"nested": {"deep": "value"}}}'
+  ],
+  "strict_mode": true
+})
+```
+
+### 🔧 Auto-Normalization Features
+
+The JSON helper tools include intelligent auto-normalization that fixes common formatting issues:
+
+* **Single to Double Quotes**: Converts `{'key': 'value'}` to `{"key": "value"}`
+* **Python Booleans**: Converts `True/False/None` to `true/false/null`
+* **Trailing Commas**: Removes invalid trailing commas from objects and arrays
+* **Unquoted Keys**: Adds missing quotes around object keys
+* **Mixed Quote Types**: Standardizes to double quotes throughout
+
+```javascript
+// These problematic formats are automatically fixed:
+json_insert({
+  "table": "users",
+  "column": "profile", 
+  "data": "{'name': 'John', 'active': True, 'data': None,}"  // Auto-normalized
+})
+// Becomes: {"name": "John", "active": true, "data": null}
+```
+
+### 🛡️ Enhanced Error Diagnostics
+
+When JSON operations fail, get intelligent, contextual error messages:
+
+* **Error Categorization**: Structural, security, or encoding issues
+* **Specific Suggestions**: Actionable guidance for each error type  
+* **Security Alerts**: Clear warnings for suspicious patterns
+* **Context Information**: Shows what auto-normalization was attempted
+
+### 🚀 Migration from Raw JSON SQL
+
+**Before v2.6.0 (Complex SQL):**
+```javascript
+write_query({
+  "query": "UPDATE products SET metadata = json_set(metadata, '$.category', ?, '$.tags', json(?)) WHERE id = ?",
+  "params": ["electronics", JSON.stringify(["new", "popular"]), 123]
+})
+```
+
+**After v2.6.0 (Simple Helper Tools):**
+```javascript
+json_update({
+  "table": "products",
+  "column": "metadata",
+  "path": "$.category", 
+  "value": "electronics",
+  "where_clause": "id = 123"
+})
+```
+
+### 🎯 Best Practices
+
+1. **Use Helper Tools for New Development**: Take advantage of automatic serialization and validation
+2. **Leverage Auto-Normalization**: Let the system fix common JSON formatting issues
+3. **Enable Security Validation**: Use `json_validate_security` for user-supplied JSON
+4. **Batch Operations**: Use `json_query_complex` for multiple JSON-based filters
+5. **Consistent Error Handling**: Handle enhanced error diagnostics in your application logic
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
 
 ### Transaction Safety
 
