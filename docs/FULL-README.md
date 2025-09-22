@@ -38,6 +38,7 @@
   - [🔗 Foreign Key Constraint Enforcement](#foreign-key-constraint-enforcement)
 
 ### Advanced Features
+- [🤖 JSON Auto-Normalization](#-json-auto-normalization)
 - [📝 Advanced Text Processing](#-advanced-text-processing)
 - [📈 Statistical Analysis Library](#-statistical-analysis-library)
 - [🔍 Full-Text Search (FTS5)](#-full-text-search-fts5)
@@ -90,6 +91,7 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 
 ## ⭐ Key Features
 
+* **JSON Auto-Normalization**: Automatically converts Python-style JSON to standard JSON format, fixing single quotes, Python booleans (True/False), None values, and trailing commas. Includes security safeguards against SQL injection patterns.
 * **Advanced Text Processing**: Comprehensive text analysis toolkit with 8 specialized tools: PCRE regex extraction/replacement, fuzzy matching with Levenshtein distance, phonetic matching (Soundex/Metaphone), text similarity analysis (Cosine/Jaccard), normalization operations, pattern validation, advanced multi-method search, and comprehensive text validation
 * **Statistical Analysis Library**: Comprehensive statistical functions for data analysis including descriptive statistics, percentile analysis, and time series analysis
 * **JSONB Binary Storage**: Efficient binary JSON storage for improved performance and reduced storage requirements
@@ -218,8 +220,8 @@ The server exposes **69 tools** by default. MCP clients (e.g., Cursor) may warn 
 #### **Text Processing & Advanced Search** (9 tools)
 | Tool | Description |
 |------|-------------|
-| `validate_json` | Validate JSON strings and provide detailed feedback |
-| `test_jsonb_conversion` | Test conversion of JSON strings to JSONB format |
+| `validate_json` | Validate JSON strings with auto-normalization and provide detailed feedback |
+| `test_jsonb_conversion` | Test JSONB conversion with automatic JSON normalization |
 | `regex_extract` | Extract text using PCRE-style regular expressions |
 | `regex_replace` | Replace text using PCRE-style regular expressions |
 | `fuzzy_match` | Find fuzzy matches using Levenshtein distance |
@@ -320,6 +322,7 @@ cd tests && python test_sql_injection.py
 - **11 different attack vectors** including multiple statements, UNION injection, blind injection
 - **Parameter binding protection** with malicious payloads
 - **Stacked queries and comment-based injection** attempts
+- **JSON auto-normalization security** - validates that malicious patterns in JSON are blocked
 
 **Attack Vectors Tested:**
 1. **Multiple Statement Injection** - `SELECT 1; DROP TABLE users;` ✅ BLOCKED
@@ -427,6 +430,77 @@ docker pull writenotenow/sqlite-mcp-server:v2.5.0
 ```
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🤖 JSON Auto-Normalization
+
+The SQLite MCP Server v2.5.0 includes intelligent JSON auto-normalization that automatically converts Python-style JSON to standard JSON format, significantly reducing errors for both users and AI teams.
+
+### Automatic JSON Fixes
+
+**Python-Style JSON → Standard JSON:**
+```javascript
+// ✅ Input (Python-style):
+{'name': 'Product', 'active': True, 'price': None, 'tags': ['new', 'popular',]}
+
+// ✅ Auto-normalized to:
+{"name": "Product", "active": true, "price": null, "tags": ["new", "popular"]}
+```
+
+**What Gets Auto-Fixed:**
+- **Single Quotes → Double Quotes**: `'key'` becomes `"key"`
+- **Python Booleans**: `True`/`False` becomes `true`/`false`
+- **Python None**: `None` becomes `null`
+- **Trailing Commas**: Removes trailing commas from arrays and objects
+- **Security Validation**: Blocks suspicious patterns that could indicate SQL injection
+
+### Usage Examples
+
+**With Parameter Binding (Recommended):**
+```javascript
+// Objects and arrays automatically serialized
+write_query({
+  "query": "INSERT INTO products (data, metadata) VALUES (?, ?)",
+  "params": [
+    {'name': 'Product A', 'active': True},  // Auto-normalized
+    ['tag1', 'tag2', 'tag3',]               // Trailing comma removed
+  ]
+})
+```
+
+**With Validation Tools:**
+```javascript
+// Test JSON normalization
+validate_json("{'test': True, 'data': None}")
+// Returns: {"valid": true, "normalized": true, "normalized_json": "{\"test\": true, \"data\": null}"}
+
+// Test JSONB conversion
+test_jsonb_conversion("{'complex': {'nested': True}}")
+// Returns: {"valid": true, "auto_normalized": true, "conversion_successful": true}
+```
+
+### Security Features
+
+**Built-in Protection Against:**
+- SQL injection patterns in JSON strings
+- Multiple statement attempts
+- Suspicious comment patterns
+- Malicious UNION queries embedded in JSON
+
+**Error Example:**
+```javascript
+validate_json("{'key': 'value'; DROP TABLE users; --'}")
+// Returns: {"valid": false, "error": "Suspicious input detected - normalization rejected for security"}
+```
+
+### Benefits for AI Teams
+
+- ✅ **Fewer Errors**: Automatic fixing of common JSON formatting mistakes
+- ✅ **Natural Syntax**: Can use familiar Python-style JSON patterns
+- ✅ **Zero Configuration**: Works automatically without setup
+- ✅ **Backward Compatible**: All existing valid JSON continues to work
+- ✅ **Security Built-in**: Automatic protection against malicious input
 
 ---
 
@@ -848,10 +922,10 @@ write_query({
   "params": ["Laptop", 999.99, "electronics"]
 })
 
-// ✅ NEW: Automatic JSON serialization for objects/arrays
+// ✅ NEW: Automatic JSON serialization with auto-normalization
 write_query({
   "query": "INSERT INTO table_name (json_data, tags) VALUES (?, ?)",
-  "params": [{"key": "value", "nested": {"data": "example"}}, ["tag1", "tag2", "tag3"]]
+  "params": [{'key': 'value', 'active': True, 'data': None}, ["tag1", "tag2", "tag3"]]  // Python-style JSON auto-fixed
 })
 
 // ✅ SECURE: Table creation with parameters
