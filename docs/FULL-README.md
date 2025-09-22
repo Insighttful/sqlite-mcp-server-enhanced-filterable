@@ -1,10 +1,10 @@
 # SQLite MCP Server
 
-*Last Updated: September 22, 2025 10:23 PM EST*
+*Last Updated: September 20, 2025 4:13 PM EST*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v2.6.0-green)
+![Version](https://img.shields.io/badge/version-6.0-green)
 [![GitHub Stars](https://img.shields.io/github/stars/neverinfamous/sqlite-mcp-server?style=social)](https://github.com/neverinfamous/sqlite-mcp-server)
 
 ---
@@ -290,7 +290,7 @@ python test_runner.py --full
 ================================================================
 
 🔍 Environment Detection:
-  ✅ SQLite 3.50.2 (JSONB supported)
+  ✅ SQLite 3.50.4 (JSONB supported)
   ✅ Python 3.12.11  
   ✅ MCP 1.14.0
 
@@ -346,7 +346,7 @@ cd tests && python test_sql_injection.py
 ### 📋 Installation Requirements
 
 * **Python 3.10+** – required runtime
-* **SQLite 3.45.0+** – with JSONB support (current: 3.50.2)
+* **SQLite 3.45.0+** – with JSONB support (current: 3.50.4)
 * **MCP 1.14.0+** – Model Context Protocol library
 
 **Optional (advanced users):**
@@ -430,7 +430,7 @@ docker pull writenotenow/sqlite-mcp-server:v2.6.0
 
 ## 📝 Advanced Text Processing
 
-The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit with 8 specialized functions for advanced text analysis, pattern matching, and data cleaning. This brings the total server capabilities to **73 tools** for complete database and text processing operations.
+The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit with 8 specialized functions for advanced text analysis, pattern matching, and data cleaning. This brings the total server capabilities to *73 tools** for complete database and text processing operations.
 
 ### Available Text Processing Functions
 
@@ -2054,180 +2054,6 @@ MCP Prompts provide intelligent workflow automation, acting as "recipes" that gu
 
 **Reduced Hallucination**: AI always has access to current database state through resources  
 **Improved Workflows**: Complex operations are guided by proven prompt recipes  
-**Meta-Awareness**: Server becomes self-aware of its own capabilities and limitations  
-**Consistency**: Standardized approaches to common database operations  
-**Efficiency**: Eliminates repetitive queries for metadata and schema information
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to get started.
-
-Please note that this project is released with a [Code of Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to abide by its terms.
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 🔒 Security
-
-If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) for responsible disclosure.
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 🔗 Additional Resources
-
-- **[Testing Guide](../tests/README.md)** - Comprehensive testing documentation
-- **[Contributing](../CONTRIBUTING.md)** - How to contribute to the project
-- **[Security Policy](../SECURITY.md)** - Security guidelines and reporting
-- **[Code of Conduct](../CODE_OF_CONDUCT.md)** - Community guidelines
-- **[Docker Hub](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)** - Container images
-- **[GitHub Releases](https://github.com/neverinfamous/sqlite-mcp-server/releases)** - Version history
-- **[Adamic Support Blog](https://adamic.tech/)** - Project announcements and releases
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 💬 Support
-
-- 📝 [Open an issue](https://github.com/neverinfamous/mcp_server_sqlite/issues) for bug reports or feature requests
-- 🌐 Visit memory-journal-mcp (https://github.com/neverinfamous/memory-journal-mcp)
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details.
-
-[⬆️ Back to Table of Contents](#-table-of-contents)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             virtual tables)
-// - Advanced features and limitations
-// - Server and SQLite versions
-```
-
-**`database://statistics`** - Real-time database statistics and health metrics
-```javascript
-// Dynamic statistics including:
-// - Database size and page information
-// - Table row counts and sizes
-// - Index usage and efficiency
-// - Performance recommendations
-```
-
-**`database://search_indexes`** - Search index status and capabilities
-```javascript
-// Comprehensive index information:
-// - FTS5 tables and configurations
-// - Semantic search embeddings status
-// - Virtual table listings
-// - Index optimization suggestions
-```
-
-**`database://performance`** - Performance analysis and optimization recommendations
-```javascript
-// Intelligent performance insights:
-// - Health score assessment
-// - Maintenance recommendations
-// - Optimization suggestions
-// - Best practices guidance
-```
-
-### MCP Prompts - Guided Workflows
-
-MCP Prompts provide intelligent workflow automation, acting as "recipes" that guide complex multi-step operations.
-
-**Available Prompts:**
-
-**`semantic_query`** - Natural language to semantic search translation
-- Guides the AI through converting natural language questions into proper semantic search operations
-- Handles embedding generation, similarity thresholds, and result interpretation
-- Provides fallback strategies for complex queries
-
-**`summarize_table`** - Intelligent table analysis with configurable depth
-- Automated table exploration with statistical analysis
-- Configurable analysis depth (quick, standard, deep)
-- Generates natural language summaries with key insights
-
-**`optimize_database`** - Step-by-step database optimization workflow  
-- Comprehensive optimization checklist
-- Automated VACUUM, ANALYZE, and integrity checking
-- Performance tuning recommendations
-
-**`setup_semantic_search`** - Complete semantic search implementation guide
-- End-to-end setup for embedding tables and indexes
-- Integration with external embedding services
-- Testing and validation procedures
-
-**`hybrid_search_workflow`** - Hybrid keyword + semantic search implementation
-- Combines FTS5 keyword search with semantic similarity
-- Configurable weighting between search methods
-- Result ranking and relevance tuning
-
-### Benefits of Resources & Prompts
-
-**Reduced Hallucination**: AI always has access to current database state through resources  
-**Improved Workflows**: Complex operations are guided by proven prompt recipes  
-**Meta-Awareness**: Server becomes self-aware of its own capabilities and limitations  
-**Consistency**: Standardized approaches to common database operations  
-**Efficiency**: Eliminates repetitive queries for metadata and schema information
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to get started.
-
-Please note that this project is released with a [Code of Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to abide by its terms.
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 🔒 Security
-
-If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) for responsible disclosure.
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 🔗 Additional Resources
-
-- **[Testing Guide](../tests/README.md)** - Comprehensive testing documentation
-- **[Contributing](../CONTRIBUTING.md)** - How to contribute to the project
-- **[Security Policy](../SECURITY.md)** - Security guidelines and reporting
-- **[Code of Conduct](../CODE_OF_CONDUCT.md)** - Community guidelines
-- **[Docker Hub](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)** - Container images
-- **[GitHub Releases](https://github.com/neverinfamous/sqlite-mcp-server/releases)** - Version history
-- **[Adamic Support Blog](https://adamic.tech/)** - Project announcements and releases
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 💬 Support
-
-- 📝 [Open an issue](https://github.com/neverinfamous/mcp_server_sqlite/issues) for bug reports or feature requests
-- 🌐 Visit memory-journal-mcp (https://github.com/neverinfamous/memory-journal-mcp)
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details.
-
-[⬆️ Back to Table of Contents](#-table-of-contents)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       oved Workflows**: Complex operations are guided by proven prompt recipes  
 **Meta-Awareness**: Server becomes self-aware of its own capabilities and limitations  
 **Consistency**: Standardized approaches to common database operations  
 **Efficiency**: Eliminates repetitive queries for metadata and schema information
