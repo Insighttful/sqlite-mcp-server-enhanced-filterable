@@ -1,6 +1,6 @@
 import sqlite3
 import logging
-import json
+import json as json_module
 import os
 import re
 import difflib
@@ -390,7 +390,7 @@ class EnhancedSqliteDatabase:
             for param in params:
                 if isinstance(param, (dict, list)):
                     # Auto-serialize objects to JSON
-                    json_str = json.dumps(param)
+                    json_str = json_module.dumps(param)
                     processed_params.append(json_str)
                     logger.debug(f"Auto-serialized parameter: {type(param).__name__} -> JSON string")
                 elif isinstance(param, str) and param.strip().startswith(('{', '[')):
@@ -512,7 +512,7 @@ class EnhancedSqliteDatabase:
                                                 json_str = convert_from_jsonb(conn, value)
                                                 if json_str:
                                                     # Parse JSON string
-                                                    row[key] = json.loads(json_str)
+                                                    row[key] = json_module.loads(json_str)
                                             except Exception as e:
                                                 logger.warning(f"Failed to convert JSONB to JSON: {e}")
                                                 # Keep as bytes if conversion fails
@@ -1508,11 +1508,11 @@ async def main(db_path: str = "sqlite_mcp.db"):
                             }
                             schema_info["tables"].append(table_info)
                     
-                    return json.dumps(schema_info, indent=2)
+                    return json_module.dumps(schema_info, indent=2)
                     
                 except Exception as e:
                     logger.error(f"Failed to generate database schema: {e}")
-                    return json.dumps({"error": f"Failed to generate schema: {str(e)}"}, indent=2)
+                    return json_module.dumps({"error": f"Failed to generate schema: {str(e)}"}, indent=2)
             
             elif path == "capabilities":
                 # Comprehensive server capabilities matrix
@@ -1539,7 +1539,7 @@ async def main(db_path: str = "sqlite_mcp.db"):
                         "Enhanced CSV/JSON virtual tables with smart type inference"
                     ]
                 }
-                return json.dumps(capabilities, indent=2)
+                return json_module.dumps(capabilities, indent=2)
             
             elif path == "statistics":
                 # Real-time database statistics
@@ -1570,10 +1570,10 @@ async def main(db_path: str = "sqlite_mcp.db"):
                     if not stats["recommendations"]:
                         stats["recommendations"].append("Database appears well-optimized")
                     
-                    return json.dumps(stats, indent=2)
+                    return json_module.dumps(stats, indent=2)
                     
                 except Exception as e:
-                    return json.dumps({"error": f"Failed to generate statistics: {str(e)}"}, indent=2)
+                    return json_module.dumps({"error": f"Failed to generate statistics: {str(e)}"}, indent=2)
             
             elif path == "search_indexes":
                 # Search index status
@@ -1620,10 +1620,10 @@ async def main(db_path: str = "sqlite_mcp.db"):
                     if not index_status["fts5_indexes"] and not index_status["semantic_indexes"]:
                         index_status["recommendations"].append("Consider setting up FTS5 or semantic search for better search capabilities")
                     
-                    return json.dumps(index_status, indent=2)
+                    return json_module.dumps(index_status, indent=2)
                     
                 except Exception as e:
-                    return json.dumps({"error": f"Failed to analyze search indexes: {str(e)}"}, indent=2)
+                    return json_module.dumps({"error": f"Failed to analyze search indexes: {str(e)}"}, indent=2)
             
             elif path == "performance":
                 # Performance insights
@@ -1642,9 +1642,9 @@ async def main(db_path: str = "sqlite_mcp.db"):
                             "Backup database regularly using backup_database tool"
                         ]
                     }
-                    return json.dumps(performance, indent=2)
+                    return json_module.dumps(performance, indent=2)
                 except Exception as e:
-                    return json.dumps({"error": f"Failed to analyze performance: {str(e)}"}, indent=2)
+                    return json_module.dumps({"error": f"Failed to analyze performance: {str(e)}"}, indent=2)
             
             else:
                 raise ValueError(f"Unknown database resource path: {path}")
@@ -1665,7 +1665,7 @@ async def main(db_path: str = "sqlite_mcp.db"):
             if path == "json":
                 # Return JSON diagnostics as formatted string
                 diagnostics = db.diagnostics.get_json_diagnostics()
-                return json.dumps(diagnostics, indent=2)
+                return json_module.dumps(diagnostics, indent=2)
             else:
                 logger.error(f"Unknown diagnostics path: {path}")
                 raise ValueError(f"Unknown diagnostics path: {path}")
@@ -3940,9 +3940,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 from .diagnostics_isolated import isolated_validate_json
                 result = isolated_validate_json(arguments["json_str"])
                 
-                # Use local json import to avoid conflicts
-                import json as local_json
-                return [types.TextContent(type="text", text=local_json.dumps(result, indent=2))]
+                return [types.TextContent(type="text", text=json_module.dumps(result, indent=2))]
                 
             elif name == "test_jsonb_conversion":
                 if not arguments or "json_str" not in arguments:
@@ -3952,9 +3950,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 from .diagnostics_isolated import isolated_test_jsonb_conversion
                 result = isolated_test_jsonb_conversion(arguments["json_str"])
                 
-                # Use local json import to avoid conflicts
-                import json as local_json_2
-                return [types.TextContent(type="text", text=local_json_2.dumps(result, indent=2))]
+                return [types.TextContent(type="text", text=json_module.dumps(result, indent=2))]
 
             # Handle database administration tools
             elif name == "vacuum_database":
@@ -4005,7 +4001,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 index_count = db._execute_query("SELECT COUNT(*) as count FROM sqlite_master WHERE type='index'")
                 stats['index_count'] = index_count[0]['count'] if index_count else 0
                 
-                return [types.TextContent(type="text", text=json.dumps(stats, indent=2))]
+                return [types.TextContent(type="text", text=json_module.dumps(stats, indent=2))]
 
             elif name == "index_usage_stats":
                 logger.info("Retrieving index usage statistics")
@@ -4017,7 +4013,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     ORDER BY tbl_name, name
                 """)
                 
-                return [types.TextContent(type="text", text=json.dumps(indexes, indent=2))]
+                return [types.TextContent(type="text", text=json_module.dumps(indexes, indent=2))]
 
             # Handle FTS5 tools
             elif name == "create_fts_table":
@@ -4089,7 +4085,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     result_msg = f"Found {len(results)} results for query: '{query}'"
                     logger.info(result_msg)
                     
-                    return [types.TextContent(type="text", text=json.dumps({
+                    return [types.TextContent(type="text", text=json_module.dumps({
                         "query": query,
                         "results_count": len(results),
                         "results": results
@@ -4230,7 +4226,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     
                     result_msg = f"Backup verification completed"
                     logger.info(result_msg)
-                    return [types.TextContent(type="text", text=json.dumps(verification_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(verification_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Backup verification failed: {str(e)}"
@@ -4316,7 +4312,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         info_result["indexes"] = index_info if index_info else []
                     
                     logger.info(f"Retrieved table info for {table_name}")
-                    return [types.TextContent(type="text", text=json.dumps(info_result, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(info_result, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"PRAGMA table_info failed: {str(e)}"
@@ -4336,7 +4332,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Retrieved {result_info['count']} database(s)")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"PRAGMA database_list failed: {str(e)}"
@@ -4361,7 +4357,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Retrieved {len(options_list)} compile options")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"PRAGMA compile_options failed: {str(e)}"
@@ -4406,7 +4402,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"R-Tree table '{table_name}' created successfully")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to create R-Tree table: {str(e)}"
@@ -4461,7 +4457,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"CSV table '{table_name}' created successfully")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to create CSV table: {str(e)}"
@@ -4517,7 +4513,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Series table '{table_name}' created successfully")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to create series table: {str(e)}"
@@ -4569,7 +4565,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Found {len(virtual_tables)} virtual tables")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to list virtual tables: {str(e)}"
@@ -4611,7 +4607,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Virtual table '{table_name}' dropped successfully")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to drop virtual table: {str(e)}"
@@ -4679,7 +4675,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Retrieved info for virtual table '{table_name}'")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to get virtual table info: {str(e)}"
@@ -4849,7 +4845,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Enhanced CSV table '{table_name}' created successfully with {rows_inserted} rows")
-                    import json as json_module
                     return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
@@ -4871,7 +4866,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 logger.info(f"Creating JSON collection table: {table_name} from {json_file_path}")
                 
                 try:
-                    import json
                     import os
                     from collections import defaultdict
                     
@@ -4893,14 +4887,13 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     
                     with open(json_file_path, 'r', encoding='utf-8') as f:
                         if format_type == "json_array":
-                            data = json.load(f)
+                            data = json_module.load(f)
                             sample_data = data[:sample_records] if isinstance(data, list) else [data]
                         else:  # jsonl
                             for i, line in enumerate(f):
                                 if i >= sample_records:
                                     break
                                 if line.strip():
-                                    import json as json_module
                                     sample_data.append(json_module.loads(line))
                     
                     # Flatten nested objects and infer schema
@@ -4908,7 +4901,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         items = []
                         if depth >= max_depth:
                             # Convert to JSON string if max depth reached
-                            import json as json_module
                             items.append((parent_key, json_module.dumps(d) if isinstance(d, (dict, list)) else str(d)))
                             return items
                         
@@ -4991,11 +4983,9 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     
                     with open(json_file_path, 'r', encoding='utf-8') as f:
                         if format_type == "json_array":
-                            import json as json_module
                             data = json_module.load(f)
                             records = data if isinstance(data, list) else [data]
                         else:  # jsonl
-                            import json as json_module
                             records = [json_module.loads(line) for line in f if line.strip()]
                     
                     for record in records:
@@ -5039,7 +5029,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"JSON collection table '{table_name}' created successfully with {rows_inserted} rows")
-                    import json as json_module
                     return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
@@ -5152,7 +5141,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         }
                     
                     logger.info(f"CSV schema analysis completed for '{csv_file_path}'")
-                    import json as json_module
                     return [types.TextContent(type="text", text=json_module.dumps(analysis_result, indent=2))]
                     
                 except Exception as e:
@@ -5360,7 +5348,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     
                     return [types.TextContent(
                         type="text",
-                        text=f"{plan_text}Spatial query results ({len(results)} rows):\n{json.dumps(formatted_results, indent=2, default=str)}"
+                        text=f"{plan_text}Spatial query results ({len(results)} rows):\n{json_module.dumps(formatted_results, indent=2, default=str)}"
                     )]
                     
                 except Exception as e:
@@ -5527,7 +5515,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     
                     return [types.TextContent(
                         type="text",
-                        text=f"Spatial analysis '{analysis_type}' results ({len(results)} rows):\n{json.dumps(formatted_results, indent=2, default=str)}"
+                        text=f"Spatial analysis '{analysis_type}' results ({len(results)} rows):\n{json_module.dumps(formatted_results, indent=2, default=str)}"
                     )]
                     
                 except Exception as e:
@@ -5547,7 +5535,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 logger.info(f"Analyzing JSON schema: {json_file_path}")
                 
                 try:
-                    import json
                     import os
                     from collections import defaultdict, Counter
                     
@@ -5573,7 +5560,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     # Load and analyze data
                     with open(json_file_path, 'r', encoding='utf-8') as f:
                         if format_type == "json_array":
-                            import json as json_module
                             data = json_module.load(f)
                             if isinstance(data, list):
                                 total_records = len(data)
@@ -5584,7 +5570,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         else:  # jsonl
                             all_lines = [line for line in f if line.strip()]
                             total_records = len(all_lines)
-                            import json as json_module
                             sample_data = [json_module.loads(line) for line in all_lines[:sample_records]]
                     
                     analysis_result.update({
@@ -5668,7 +5653,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     analysis_result["total_unique_fields"] = len(schema_analysis)
                     
                     logger.info(f"JSON schema analysis completed for '{json_file_path}'")
-                    import json as json_module
                     return [types.TextContent(type="text", text=json_module.dumps(analysis_result, indent=2))]
                     
                 except Exception as e:
@@ -5719,7 +5703,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Embeddings table '{table_name}' created successfully")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to create embeddings table: {str(e)}"
@@ -5743,7 +5727,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         raise ValueError("Embedding must be an array of numbers")
                     
                     embedding_dim = len(embedding)
-                    embedding_json = json.dumps(embedding)
+                    embedding_json = json_module.dumps(embedding)
                     
                     # Build insert query with metadata
                     columns = ["content", "embedding", "embedding_dim"]
@@ -5771,7 +5755,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Embedding stored successfully in '{table_name}'")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to store embedding: {str(e)}"
@@ -5821,7 +5805,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         "magnitude2": magnitude2
                     }
                     
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to calculate similarity: {str(e)}"
@@ -5851,7 +5835,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     results = db._execute_query(select_sql, [query_dim])
                     
                     if not results:
-                        return [types.TextContent(type="text", text=json.dumps({
+                        return [types.TextContent(type="text", text=json_module.dumps({
                             "results": [],
                             "message": f"No embeddings found with dimension {query_dim}"
                         }, indent=2))]
@@ -5864,7 +5848,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     query_magnitude = math.sqrt(sum(x * x for x in query_embedding))
                     
                     for row in results:
-                        stored_embedding = json.loads(row["embedding"])
+                        stored_embedding = json_module.loads(row["embedding"])
                         
                         # Calculate cosine similarity
                         dot_product = sum(a * b for a, b in zip(query_embedding, stored_embedding))
@@ -5896,7 +5880,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Semantic search completed: {len(top_results)} results returned")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to perform semantic search: {str(e)}"
@@ -5946,7 +5930,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     
                     semantic_scores = {}
                     for row in semantic_results:
-                        stored_embedding = json.loads(row["embedding"])
+                        stored_embedding = json_module.loads(row["embedding"])
                         dot_product = sum(a * b for a, b in zip(query_embedding, stored_embedding))
                         stored_magnitude = math.sqrt(sum(x * x for x in stored_embedding))
                         
@@ -5996,7 +5980,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Hybrid search completed: {len(top_results)} results returned")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to perform hybrid search: {str(e)}"
@@ -6040,7 +6024,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         query_magnitude = math.sqrt(sum(x * x for x in query_embedding))
                         
                         for row in results:
-                            stored_embedding = json.loads(row["embedding"])
+                            stored_embedding = json_module.loads(row["embedding"])
                             dot_product = sum(a * b for a, b in zip(query_embedding, stored_embedding))
                             stored_magnitude = math.sqrt(sum(x * x for x in stored_embedding))
                             
@@ -6069,7 +6053,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Batch similarity search completed: {len(query_embeddings)} queries processed")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to perform batch similarity search: {str(e)}"
@@ -6117,7 +6101,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     if not embeddings_data:
                         return [types.TextContent(type="text", text=f"No embeddings found in table {table_name}")]
                     
-                    import json
                     import math
                     import random
                     
@@ -6125,7 +6108,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     vectors = []
                     for row in embeddings_data:
                         try:
-                            embedding = json.loads(row[embedding_column])
+                            embedding = json_module.loads(row[embedding_column])
                             vectors.append({"id": row["id"], "embedding": embedding})
                         except:
                             continue
@@ -6187,7 +6170,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         # Insert cluster assignments
                         for cluster_id, cluster in enumerate(clusters):
                             if cluster:
-                                centroid_json = json.dumps(centroids[cluster_id])
+                                centroid_json = json_module.dumps(centroids[cluster_id])
                                 for vector_id in cluster:
                                     insert_sql = f"INSERT INTO {index_table} (cluster_id, vector_id, centroid_embedding) VALUES (?, ?, ?)"
                                     db._execute_query(insert_sql, [cluster_id, vector_id, centroid_json])
@@ -6235,7 +6218,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                                 grid_coords.append(grid_coord)
                             
                             grid_id = "_".join(map(str, grid_coords))
-                            grid_coords_json = json.dumps(grid_coords)
+                            grid_coords_json = json_module.dumps(grid_coords)
                             
                             insert_sql = f"INSERT INTO {index_table} (grid_id, vector_id, grid_coords) VALUES (?, ?, ?)"
                             db._execute_query(insert_sql, [grid_id, vector["id"], grid_coords_json])
@@ -6262,7 +6245,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Vector index created successfully for {table_name}: {len(vectors)} vectors indexed")
-                    return [types.TextContent(type="text", text=json.dumps(result, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to create vector index: {str(e)}"
@@ -6282,7 +6265,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 logger.info(f"Performing optimized vector search in table: {table_name}")
                 
                 try:
-                    import json
                     import math
                     
                     # Check if vector index exists
@@ -6313,7 +6295,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         
                         cluster_distances = []
                         for cluster in clusters:
-                            centroid = json.loads(cluster["centroid_embedding"])
+                            centroid = json_module.loads(cluster["centroid_embedding"])
                             distance = sum((a - b) ** 2 for a, b in zip(query_embedding, centroid))
                             cluster_distances.append((cluster["cluster_id"], distance))
                         
@@ -6339,7 +6321,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         sample_sql = f"SELECT grid_coords FROM {index_table} LIMIT 1"
                         sample = db._execute_query(sample_sql)
                         if sample:
-                            sample_coords = json.loads(sample[0]["grid_coords"])
+                            sample_coords = json_module.loads(sample[0]["grid_coords"])
                             grid_size = max(sample_coords) + 1
                             
                             # Calculate query's grid position
@@ -6366,7 +6348,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     # Calculate similarities for candidates
                     similarities = []
                     for row in candidates:
-                        stored_embedding = json.loads(row["embedding"])
+                        stored_embedding = json_module.loads(row["embedding"])
                         dot_product = sum(a * b for a, b in zip(query_embedding, stored_embedding))
                         stored_magnitude = math.sqrt(sum(x * x for x in stored_embedding))
                         
@@ -6398,7 +6380,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                     }
                     
                     logger.info(f"Optimized vector search completed: {len(candidates)} candidates, {len(results)} results")
-                    return [types.TextContent(type="text", text=json.dumps(result_info, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(result_info, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to perform optimized vector search: {str(e)}"
@@ -6412,8 +6394,6 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 table_name = arguments["table_name"]
                 
                 try:
-                    import json
-                    
                     index_table = f"{table_name}_vector_index"
                     metadata_table = f"{table_name}_index_metadata"
                     
@@ -6469,7 +6449,7 @@ The sample mean is {'significantly different from' if significant else 'not sign
                         }
                     }
                     
-                    return [types.TextContent(type="text", text=json.dumps(analysis, indent=2))]
+                    return [types.TextContent(type="text", text=json_module.dumps(analysis, indent=2))]
                     
                 except Exception as e:
                     error_msg = f"Failed to analyze vector index: {str(e)}"
