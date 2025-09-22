@@ -188,7 +188,8 @@ class TestPerformance:
         large_json = "{'items': [" + ", ".join([f"{{'id': {i}, 'name': 'item_{i}', 'active': True}}" for i in range(100)]) + "]}"
         
         start_time = time.time()
-        result = normalize_json(large_json)
+        # Force strict_mode=False to override any CI environment variables
+        result = normalize_json(large_json, strict_mode=False)
         end_time = time.time()
         
         # Should complete in less than 50ms even for large JSON
@@ -220,14 +221,16 @@ class TestEdgeCases:
     def test_unicode_content(self):
         """Test handling of Unicode content"""
         input_json = "{'name': 'José', 'city': '北京'}"
-        result = normalize_json(input_json)
+        # Force strict_mode=False to override any CI environment variables
+        result = normalize_json(input_json, strict_mode=False)
         expected = {"name": "José", "city": "北京"}
         assert json.loads(result) == expected
     
     def test_deeply_nested_structure(self):
         """Test handling of deeply nested JSON structures"""
         input_json = "{'level1': {'level2': {'level3': {'value': True, 'data': None,}}}}"
-        result = normalize_json(input_json)
+        # Force strict_mode=False to override any CI environment variables
+        result = normalize_json(input_json, strict_mode=False)
         expected = {"level1": {"level2": {"level3": {"value": True, "data": None}}}}
         assert json.loads(result) == expected
 

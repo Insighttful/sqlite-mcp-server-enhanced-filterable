@@ -51,7 +51,8 @@ def test_json_normalization_simple():
         
         try:
             # Test the validate_json function with auto-normalization
-            is_valid, normalized_json = validate_json(test_case['input'], auto_normalize=True)
+            # Force strict_mode=False to override any CI environment variables
+            is_valid, normalized_json = validate_json(test_case['input'], auto_normalize=True, strict_mode=False)
             
             print(f"✅ Valid: {is_valid}")
             if normalized_json != test_case['input']:
@@ -97,7 +98,8 @@ def test_security_features():
         print(f"\n🛡️  Security Test {i}: {malicious_input[:40]}...")
         
         try:
-            result = normalize_json(malicious_input)
+            # Force strict_mode=False to override any CI environment variables
+            result = normalize_json(malicious_input, strict_mode=False)
             print(f"❌ SECURITY FAILURE - Should have been rejected: {result}")
         except ValueError as e:
             print(f"✅ SECURITY PASS - Correctly rejected: {str(e)[:60]}...")

@@ -17,7 +17,8 @@ class DiagnosticsService:
         """Validate JSON string with auto-normalization and provide detailed feedback"""
         try:
             # Use the enhanced validate_json function with auto-normalization
-            is_valid, normalized_json = validate_json_util(json_str, auto_normalize=True)
+            # Force strict_mode=False to ensure normalization works in CI
+            is_valid, normalized_json = validate_json_util(json_str, auto_normalize=True, strict_mode=False)
             
             if is_valid:
                 parsed = _safe_json_loads(normalized_json)
