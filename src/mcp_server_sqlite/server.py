@@ -1030,7 +1030,7 @@ class EnhancedSqliteDatabase:
             elif reference_text:
                 # Compare against reference text
                 query = f"""
-                SELECT {column_name}, rowid
+                SELECT {column_name}, rowid AS row_id
                 FROM {table_name}{where_sql}
                 WHERE {column_name} IS NOT NULL
                 LIMIT {limit}
