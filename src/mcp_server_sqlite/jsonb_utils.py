@@ -1,5 +1,5 @@
 """JSONB utilities for SQLite with JSON auto-normalization"""
-import json
+import json as json_module
 import sqlite3
 import re
 import logging
@@ -105,9 +105,9 @@ def validate_json(json_str, auto_normalize=True, strict_mode=None):
     
     # First, try to validate as-is
     try:
-        json.loads(json_str)
+        json_module.loads(json_str)
         return True, json_str
-    except (json.JSONDecodeError, TypeError):
+    except (json_module.JSONDecodeError, TypeError):
         pass
     
     # If auto-normalization is disabled or strict mode is enabled, return failure
@@ -117,9 +117,9 @@ def validate_json(json_str, auto_normalize=True, strict_mode=None):
     # Try to normalize and validate again
     try:
         normalized_str = normalize_json(json_str, strict_mode=strict_mode)
-        json.loads(normalized_str)
+        json_module.loads(normalized_str)
         return True, normalized_str
-    except (json.JSONDecodeError, TypeError, ValueError) as e:
+    except (json_module.JSONDecodeError, TypeError, ValueError) as e:
         logger.debug(f"JSON normalization failed: {e}")
         return False, json_str
 
