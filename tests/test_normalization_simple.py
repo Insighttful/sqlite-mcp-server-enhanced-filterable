@@ -75,7 +75,8 @@ def test_json_normalization_simple():
     
     print(f"\n🎯 Results: {passed}/{total} tests passed")
     
-    return passed == total
+    # Use assertion instead of return for pytest compatibility
+    assert passed == total, f"Only {passed}/{total} normalization tests passed"
 
 def test_security_features():
     """Test security features"""
@@ -105,7 +106,8 @@ def test_security_features():
             print(f"❌ UNEXPECTED ERROR: {e}")
     
     print(f"\n🛡️  Security Results: {passed}/{total} tests passed")
-    return passed == total
+    # Use assertion instead of return for pytest compatibility
+    assert passed == total, f"Only {passed}/{total} security tests passed"
 
 if __name__ == "__main__":
     print("🚀 Starting JSON Auto-Normalization Simple Tests")

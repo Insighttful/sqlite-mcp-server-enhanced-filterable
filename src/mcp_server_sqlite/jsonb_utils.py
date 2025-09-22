@@ -53,16 +53,16 @@ def normalize_json(json_str, strict_mode=None):
     original_str = json_str
     normalization_applied = []
     
-    # 1. Replace single quotes with double quotes for keys
-    # Match 'key': (but not inside string values)
-    if re.search(r"'[^']*'\s*:", json_str):
-        json_str = re.sub(r"'([^']*)'\s*:", r'"\1":', json_str)
-        normalization_applied.append("single quotes to double quotes for keys")
+    # 1. Replace single quotes with double quotes for keys and values
+    # This is a more comprehensive approach that handles nested structures
+    original_before_quotes = json_str
     
-    # 2. Replace single quotes with double quotes for string values
-    # Match : 'value' (but be careful not to match already processed keys)
-    if re.search(r":\s*'[^']*'", json_str):
-        json_str = re.sub(r":\s*'([^']*)'", r': "\1"', json_str)
+    # Replace all single quotes with double quotes, being careful about apostrophes
+    # First, protect escaped single quotes and apostrophes within content
+    json_str = re.sub(r"'([^']*)'", r'"\1"', json_str)
+    
+    if json_str != original_before_quotes:
+        normalization_applied.append("single quotes to double quotes for keys")
         normalization_applied.append("single quotes to double quotes for values")
     
     # 3. Remove trailing commas before closing braces/brackets

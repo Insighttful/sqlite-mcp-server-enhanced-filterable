@@ -14,7 +14,7 @@ def test_json_normalization_integration():
     """Test the JSON normalization integration"""
     
     # Create a diagnostics service for testing
-    logger = JsonLogger("test_normalization.db")
+    logger = JsonLogger({'enabled': True, 'db_path': 'test_normalization.db'})
     diagnostics = DiagnosticsService("test_normalization.db", logger)
     
     print("🧪 Testing JSON Auto-Normalization Integration")
@@ -75,10 +75,11 @@ def test_json_normalization_integration():
     
     if passed == total:
         print("🎉 All tests passed! JSON auto-normalization is working correctly.")
-        return True
     else:
         print("⚠️  Some tests failed. Check the implementation.")
-        return False
+    
+    # Use assertion instead of return for pytest compatibility
+    assert passed == total, f"Only {passed}/{total} tests passed"
 
 def test_environment_configuration():
     """Test environment variable configuration"""
@@ -95,7 +96,8 @@ def test_environment_configuration():
     is_valid_strict, normalized_strict = validate_json("{'test': True}", strict_mode=True)
     print(f"✅ Strict mode - Valid: {is_valid_strict}, Original JSON: {normalized_strict}")
     
-    return True
+    # Use assertion instead of return for pytest compatibility
+    assert True  # Test completed successfully
 
 if __name__ == "__main__":
     print("🚀 Starting JSON Auto-Normalization Integration Tests")

@@ -2,6 +2,10 @@
 import json as json_module
 from .jsonb_utils import validate_json as validate_json_util, convert_to_jsonb, convert_from_jsonb
 
+def _safe_json_loads(json_str):
+    """Safe wrapper for json.loads to avoid variable scoping issues"""
+    return json_module.loads(json_str)
+
 class DiagnosticsService:
     """Provide diagnostic services for SQLite operations"""
     
@@ -16,7 +20,7 @@ class DiagnosticsService:
             is_valid, normalized_json = validate_json_util(json_str, auto_normalize=True)
             
             if is_valid:
-                parsed = json_module.loads(normalized_json)
+                parsed = _safe_json_loads(normalized_json)
                 result = {
                     'valid': True,
                     'parsed': parsed,
@@ -36,7 +40,7 @@ class DiagnosticsService:
             else:
                 # Try to parse the original to get a more specific error
                 try:
-                    json_module.loads(json_str)
+                    _safe_json_loads(json_str)
                 except json_module.JSONDecodeError as e:
                     return {
                         'valid': False,
