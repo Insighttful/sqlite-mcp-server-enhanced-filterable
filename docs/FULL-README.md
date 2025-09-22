@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-*Last Updated: September 21, 2025 11:03 PM EST*
+*Last Updated: September 20, 2025 4:13 PM EST*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
@@ -38,7 +38,6 @@
   - [🔗 Foreign Key Constraint Enforcement](#foreign-key-constraint-enforcement)
 
 ### Advanced Features
-- [🤖 JSON Auto-Normalization](#-json-auto-normalization)
 - [📝 Advanced Text Processing](#-advanced-text-processing)
 - [📈 Statistical Analysis Library](#-statistical-analysis-library)
 - [🔍 Full-Text Search (FTS5)](#-full-text-search-fts5)
@@ -91,8 +90,6 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 
 ## ⭐ Key Features
 
-* **JSON Auto-Normalization**: Automatically converts Python-style JSON to standard JSON format, fixing single quotes, Python booleans (True/False), None values, and trailing commas. Includes security safeguards against SQL injection patterns.
-* **Enhanced JSON Error Diagnostics**: Intelligent JSON error messages with contextual guidance, security warnings, and specific fix suggestions for complex validation failures.
 * **Advanced Text Processing**: Comprehensive text analysis toolkit with 8 specialized tools: PCRE regex extraction/replacement, fuzzy matching with Levenshtein distance, phonetic matching (Soundex/Metaphone), text similarity analysis (Cosine/Jaccard), normalization operations, pattern validation, advanced multi-method search, and comprehensive text validation
 * **Statistical Analysis Library**: Comprehensive statistical functions for data analysis including descriptive statistics, percentile analysis, and time series analysis
 * **JSONB Binary Storage**: Efficient binary JSON storage for improved performance and reduced storage requirements
@@ -100,7 +97,7 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 * **Foreign Key Enforcement**: Automatic enforcement of foreign key constraints across all connections
 * **Advanced SQL Support**: Complex queries including window functions, subqueries, and advanced filtering
 * **Business Intelligence**: Integrated memo resource for capturing business insights during analysis
-* **Enhanced JSON Error Diagnostics**: Intelligent JSON error messages with contextual guidance, security warnings, and actionable fix suggestions
+* **Enhanced Error Handling**: Detailed diagnostics for JSON-related errors with specific suggestions for fixing issues
 * **Multi-Level Caching**: Hierarchical caching for optimal performance
 * **Pattern Recognition**: Automatic optimization of frequently executed queries
 * **JSON Validation**: Prevents invalid JSON from being stored in the database
@@ -221,8 +218,8 @@ The server exposes **69 tools** by default. MCP clients (e.g., Cursor) may warn 
 #### **Text Processing & Advanced Search** (9 tools)
 | Tool | Description |
 |------|-------------|
-| `validate_json` | Validate JSON strings with auto-normalization, enhanced error diagnostics, and contextual guidance |
-| `test_jsonb_conversion` | Test JSONB conversion with automatic JSON normalization |
+| `validate_json` | Validate JSON strings and provide detailed feedback |
+| `test_jsonb_conversion` | Test conversion of JSON strings to JSONB format |
 | `regex_extract` | Extract text using PCRE-style regular expressions |
 | `regex_replace` | Replace text using PCRE-style regular expressions |
 | `fuzzy_match` | Find fuzzy matches using Levenshtein distance |
@@ -295,7 +292,7 @@ python test_runner.py --full
 ================================================================
 
 🔍 Environment Detection:
-  ✅ SQLite 3.50.4 (JSONB supported)
+  ✅ SQLite 3.50.2 (JSONB supported)
   ✅ Python 3.12.11  
   ✅ MCP 1.14.0
 
@@ -323,7 +320,6 @@ cd tests && python test_sql_injection.py
 - **11 different attack vectors** including multiple statements, UNION injection, blind injection
 - **Parameter binding protection** with malicious payloads
 - **Stacked queries and comment-based injection** attempts
-- **JSON auto-normalization security** - validates that malicious patterns in JSON are blocked
 
 **Attack Vectors Tested:**
 1. **Multiple Statement Injection** - `SELECT 1; DROP TABLE users;` ✅ BLOCKED
@@ -352,7 +348,7 @@ cd tests && python test_sql_injection.py
 ### 📋 Installation Requirements
 
 * **Python 3.10+** – required runtime
-* **SQLite 3.45.0+** – with JSONB support (current: 3.50.4)
+* **SQLite 3.45.0+** – with JSONB support (current: 3.50.2)
 * **MCP 1.14.0+** – Model Context Protocol library
 
 **Optional (advanced users):**
@@ -431,183 +427,6 @@ docker pull writenotenow/sqlite-mcp-server:v2.5.0
 ```
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 🤖 JSON Auto-Normalization
-
-The SQLite MCP Server v2.5.0 includes intelligent JSON auto-normalization that automatically converts Python-style JSON to standard JSON format, significantly reducing errors for both users and AI teams.
-
-### Automatic JSON Fixes
-
-**Python-Style JSON → Standard JSON:**
-```javascript
-// ✅ Input (Python-style):
-{'name': 'Product', 'active': True, 'price': None, 'tags': ['new', 'popular',]}
-
-// ✅ Auto-normalized to:
-{"name": "Product", "active": true, "price": null, "tags": ["new", "popular"]}
-```
-
-**What Gets Auto-Fixed:**
-- **Single Quotes → Double Quotes**: `'key'` becomes `"key"`
-- **Python Booleans**: `True`/`False` becomes `true`/`false`
-- **Python None**: `None` becomes `null`
-- **Trailing Commas**: Removes trailing commas from arrays and objects
-- **Security Validation**: Blocks suspicious patterns that could indicate SQL injection
-
-### Usage Examples
-
-**With Parameter Binding (Recommended):**
-```javascript
-// Objects and arrays automatically serialized
-write_query({
-  "query": "INSERT INTO products (data, metadata) VALUES (?, ?)",
-  "params": [
-    {'name': 'Product A', 'active': True},  // Auto-normalized
-    ['tag1', 'tag2', 'tag3',]               // Trailing comma removed
-  ]
-})
-```
-
-**With Validation Tools:**
-```javascript
-// Test JSON normalization
-validate_json("{'test': True, 'data': None}")
-// Returns: {"valid": true, "normalized": true, "normalized_json": "{\"test\": true, \"data\": null}"}
-
-// Test JSONB conversion
-test_jsonb_conversion("{'complex': {'nested': True}}")
-// Returns: {"valid": true, "auto_normalized": true, "conversion_successful": true}
-```
-
-### Security Features
-
-**Built-in Protection Against:**
-- SQL injection patterns in JSON strings
-- Multiple statement attempts
-- Suspicious comment patterns
-- Malicious UNION queries embedded in JSON
-
-**Error Example:**
-```javascript
-validate_json("{'key': 'value'; DROP TABLE users; --'}")
-// Returns: {"valid": false, "error": "Suspicious input detected - normalization rejected for security"}
-```
-
-### Benefits for AI Teams
-
-- ✅ **Fewer Errors**: Automatic fixing of common JSON formatting mistakes
-- ✅ **Natural Syntax**: Can use familiar Python-style JSON patterns
-- ✅ **Zero Configuration**: Works automatically without setup
-- ✅ **Backward Compatible**: All existing valid JSON continues to work
-- ✅ **Security Built-in**: Automatic protection against malicious input
-
----
-
-## 🧠 Enhanced JSON Error Diagnostics
-
-**NEW in v2.5.0:** When JSON validation fails, the SQLite MCP Server provides intelligent, contextual error messages with specific guidance to help developers quickly identify and fix complex JSON validation issues.
-
-### Intelligent Error Analysis
-
-The enhanced error diagnostics system analyzes JSON validation failures and provides:
-
-- **Error Type Classification**: Categorizes errors as structural, security, or encoding issues
-- **Contextual Guidance**: Specific suggestions based on the type of validation failure
-- **Security Warnings**: Detects potential SQL injection patterns in JSON strings
-- **Position Information**: Line and column details for syntax errors when available
-
-### Error Response Format
-
-When JSON validation fails, you receive a comprehensive error response:
-
-```javascript
-// Example: Invalid JSON with unquoted keys
-validate_json('{key_without_quotes: "value"}')
-
-// Enhanced error response:
-{
-  "valid": false,
-  "error": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
-  "enhanced_message": "JSON validation failed (structural_syntax): Expecting property name enclosed in double quotes...",
-  "error_context": {
-    "auto_normalization_attempted": false,
-    "error_type": "structural_syntax",
-    "security_concern": false,
-    "suggestions": [
-      "Ensure all object keys are properly quoted strings",
-      "Check for missing colons (:) between keys and values", 
-      "Verify proper key-value pair structure: \"key\": \"value\"",
-      "Ensure all strings are enclosed in double quotes (not single quotes)",
-      "Check for escaped quotes within string values",
-      "Verify that all object keys are properly quoted strings",
-      "Check syntax around line 1",
-      "Use a JSON validator tool to identify the exact syntax error"
-    ],
-    "documentation": "See JSON specification: https://www.json.org/"
-  }
-}
-```
-
-### Error Categories
-
-**🔧 Structural Issues**
-- Missing quotes around object keys
-- Missing colons between keys and values
-- Unclosed strings or brackets
-- Invalid escape sequences
-- Trailing commas in objects/arrays
-
-**🛡️ Security Warnings**
-- Potential SQL injection patterns detected
-- Suspicious comment patterns (-- or /* */)
-- Multiple statement attempts
-- UNION query patterns
-- Database command keywords
-
-**📝 Encoding Problems**
-- Invalid UTF-8 character sequences
-- Unescaped control characters
-- Binary data in JSON strings
-- Character encoding mismatches
-
-### Example Error Scenarios
-
-**Structural Syntax Error:**
-```javascript
-validate_json('{"missing_colon" "value"}')
-// Returns: structural_syntax error with colon-specific suggestions
-```
-
-**Security Concern Detection:**
-```javascript
-validate_json('{"data": "value"; DROP TABLE users; --"}')
-// Returns: security_concern: true with injection warning
-```
-
-**Encoding Issue:**
-```javascript
-validate_json('{"text": "invalid\x00control"}')
-// Returns: encoding_issue with character escape guidance
-```
-
-### Integration with Auto-Normalization
-
-The enhanced error diagnostics work seamlessly with JSON auto-normalization:
-
-1. **First Attempt**: Try to auto-normalize Python-style JSON
-2. **Validation Check**: Validate the normalized JSON
-3. **Enhanced Error Response**: If validation fails, provide detailed context
-4. **Security Screening**: Check for malicious patterns during normalization
-
-### Benefits for Development Teams
-
-- ✅ **Faster Debugging**: Specific error guidance reduces troubleshooting time
-- ✅ **Security Awareness**: Automatic detection of potential injection attempts
-- ✅ **Educational Value**: Learn proper JSON formatting through contextual suggestions
-- ✅ **Comprehensive Coverage**: Handles complex edge cases and nested structures
-- ✅ **AI-Friendly**: Structured error responses perfect for AI assistants
 
 ---
 
@@ -1029,10 +848,10 @@ write_query({
   "params": ["Laptop", 999.99, "electronics"]
 })
 
-// ✅ NEW: Automatic JSON serialization with auto-normalization
+// ✅ NEW: Automatic JSON serialization for objects/arrays
 write_query({
   "query": "INSERT INTO table_name (json_data, tags) VALUES (?, ?)",
-  "params": [{'key': 'value', 'active': True, 'data': None}, ["tag1", "tag2", "tag3"]]  // Python-style JSON auto-fixed
+  "params": [{"key": "value", "nested": {"data": "example"}}, ["tag1", "tag2", "tag3"]]
 })
 
 // ✅ SECURE: Table creation with parameters
@@ -1094,12 +913,11 @@ create_table({
 
 #### Diagnostic Tools
 
-- **`validate_json`**: Validate JSON string with enhanced error diagnostics and contextual guidance
+- **`validate_json`**: Validate JSON string and provide detailed feedback
   ```javascript
   validate_json({
     "json_str": '{"key": "value", "array": [1, 2, 3]}'
   })
-  // Returns: validation status, enhanced error messages, security warnings, and fix suggestions
   ```
 
 ### JSONB Binary Storage
@@ -2172,6 +1990,126 @@ MCP Resources provide dynamic "knowledge hooks" that give the AI model instant a
 // Provides real-time information about:
 // - Available tools (69 total)
 // - Feature support (FTS5, semantic search, virtual tables)
+// - Advanced features and limitations
+// - Server and SQLite versions
+```
+
+**`database://statistics`** - Real-time database statistics and health metrics
+```javascript
+// Dynamic statistics including:
+// - Database size and page information
+// - Table row counts and sizes
+// - Index usage and efficiency
+// - Performance recommendations
+```
+
+**`database://search_indexes`** - Search index status and capabilities
+```javascript
+// Comprehensive index information:
+// - FTS5 tables and configurations
+// - Semantic search embeddings status
+// - Virtual table listings
+// - Index optimization suggestions
+```
+
+**`database://performance`** - Performance analysis and optimization recommendations
+```javascript
+// Intelligent performance insights:
+// - Health score assessment
+// - Maintenance recommendations
+// - Optimization suggestions
+// - Best practices guidance
+```
+
+### MCP Prompts - Guided Workflows
+
+MCP Prompts provide intelligent workflow automation, acting as "recipes" that guide complex multi-step operations.
+
+**Available Prompts:**
+
+**`semantic_query`** - Natural language to semantic search translation
+- Guides the AI through converting natural language questions into proper semantic search operations
+- Handles embedding generation, similarity thresholds, and result interpretation
+- Provides fallback strategies for complex queries
+
+**`summarize_table`** - Intelligent table analysis with configurable depth
+- Automated table exploration with statistical analysis
+- Configurable analysis depth (quick, standard, deep)
+- Generates natural language summaries with key insights
+
+**`optimize_database`** - Step-by-step database optimization workflow  
+- Comprehensive optimization checklist
+- Automated VACUUM, ANALYZE, and integrity checking
+- Performance tuning recommendations
+
+**`setup_semantic_search`** - Complete semantic search implementation guide
+- End-to-end setup for embedding tables and indexes
+- Integration with external embedding services
+- Testing and validation procedures
+
+**`hybrid_search_workflow`** - Hybrid keyword + semantic search implementation
+- Combines FTS5 keyword search with semantic similarity
+- Configurable weighting between search methods
+- Result ranking and relevance tuning
+
+### Benefits of Resources & Prompts
+
+**Reduced Hallucination**: AI always has access to current database state through resources  
+**Improved Workflows**: Complex operations are guided by proven prompt recipes  
+**Meta-Awareness**: Server becomes self-aware of its own capabilities and limitations  
+**Consistency**: Standardized approaches to common database operations  
+**Efficiency**: Eliminates repetitive queries for metadata and schema information
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details on how to get started.
+
+Please note that this project is released with a [Code of Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to abide by its terms.
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🔒 Security
+
+If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) for responsible disclosure.
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 🔗 Additional Resources
+
+- **[Testing Guide](../tests/README.md)** - Comprehensive testing documentation
+- **[Contributing](../CONTRIBUTING.md)** - How to contribute to the project
+- **[Security Policy](../SECURITY.md)** - Security guidelines and reporting
+- **[Code of Conduct](../CODE_OF_CONDUCT.md)** - Community guidelines
+- **[Docker Hub](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)** - Container images
+- **[GitHub Releases](https://github.com/neverinfamous/sqlite-mcp-server/releases)** - Version history
+- **[Adamic Support Blog](https://adamic.tech/)** - Project announcements and releases
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 💬 Support
+
+- 📝 [Open an issue](https://github.com/neverinfamous/mcp_server_sqlite/issues) for bug reports or feature requests
+- 🌐 Visit memory-journal-mcp (https://github.com/neverinfamous/memory-journal-mcp)
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details.
+
+[⬆️ Back to Table of Contents](#-table-of-contents)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             virtual tables)
 // - Advanced features and limitations
 // - Server and SQLite versions
 ```

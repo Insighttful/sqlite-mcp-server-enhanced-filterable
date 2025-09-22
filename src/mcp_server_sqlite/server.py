@@ -22,6 +22,7 @@ from .error_handler import SqliteErrorHandler
 from .json_logger import JsonLogger
 from .schema_updater import SchemaUpdater
 from .diagnostics import DiagnosticsService
+from .json_helpers import JSONPathValidator, JSONQueryBuilder, merge_json_objects, validate_json_security
 
 # Load configuration from environment first
 DEBUG_MODE = os.environ.get('SQLITE_DEBUG', 'false').lower() in ('true', '1', 'yes')
@@ -3270,6 +3271,158 @@ async def main(db_path: str = "sqlite_mcp.db"):
                     "required": ["table_name", "column_name"]
                 }
             ),
+            
+            # JSON Helper Tools (Issue #25)
+            types.Tool(
+                name="json_insert",
+                description="Insert JSON data with validation and auto-normalization",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table": {"type": "string", "description": "Table name"},
+                        "column": {"type": "string", "description": "JSON column name"},
+                        "data": {
+                            "anyOf": [
+                                {"type": "object"},
+                                {"type": "array"},
+                                {"type": "string"}
+                            ],
+                            "description": "JSON data to insert (object, array, or JSON string)"
+                        },
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause for updates", "default": ""},
+                        "merge_strategy": {
+                            "type": "string",
+                            "enum": ["replace", "merge", "error"],
+                            "description": "Strategy for handling existing data",
+                            "default": "replace"
+                        }
+                    },
+                    "required": ["table", "column", "data"]
+                }
+            ),
+            
+            types.Tool(
+                name="json_update",
+                description="Update JSON fields by path with path validation",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table": {"type": "string", "description": "Table name"},
+                        "column": {"type": "string", "description": "JSON column name"},
+                        "path": {"type": "string", "description": "JSON path to update (e.g., '$.category')"},
+                        "value": {
+                            "anyOf": [
+                                {"type": "string"},
+                                {"type": "number"},
+                                {"type": "boolean"},
+                                {"type": "null"},
+                                {"type": "object"},
+                                {"type": "array"}
+                            ],
+                            "description": "New value for the JSON path"
+                        },
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""},
+                        "create_path": {"type": "boolean", "description": "Create missing intermediate objects", "default": False}
+                    },
+                    "required": ["table", "column", "path", "value"]
+                }
+            ),
+            
+            types.Tool(
+                name="json_select",
+                description="Extract JSON data by path with structured output",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table": {"type": "string", "description": "Table name"},
+                        "column": {"type": "string", "description": "JSON column name"},
+                        "paths": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "List of JSON paths to extract (e.g., ['$.name', '$.tags[0]'])"
+                        },
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""},
+                        "output_format": {
+                            "type": "string",
+                            "enum": ["structured", "flat", "raw"],
+                            "description": "Output format for results",
+                            "default": "structured"
+                        }
+                    },
+                    "required": ["table", "column", "paths"]
+                }
+            ),
+            
+            types.Tool(
+                name="json_query",
+                description="Complex JSON queries with path filtering and aggregation",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table": {"type": "string", "description": "Table name"},
+                        "column": {"type": "string", "description": "JSON column name"},
+                        "filter_paths": {
+                            "type": "object",
+                            "description": "Dict of JSON path->value filters (e.g., {'$.category': 'electronics'})",
+                            "default": {}
+                        },
+                        "select_paths": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "List of JSON paths to select",
+                            "default": []
+                        },
+                        "aggregate": {
+                            "type": "object",
+                            "description": "Dict of alias->aggregation expressions",
+                            "default": {}
+                        },
+                        "group_by": {"type": "string", "description": "GROUP BY expression", "default": ""},
+                        "order_by": {"type": "string", "description": "ORDER BY expression", "default": ""},
+                        "limit": {"type": "integer", "description": "LIMIT value", "default": 0}
+                    },
+                    "required": ["table", "column"]
+                }
+            ),
+            
+            types.Tool(
+                name="json_validate_path",
+                description="Validate JSON paths before operations",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "path": {"type": "string", "description": "JSON path to validate (e.g., '$.key', '$.array[0]')"}
+                    },
+                    "required": ["path"]
+                }
+            ),
+            
+            types.Tool(
+                name="json_merge",
+                description="Merge JSON objects with conflict resolution",
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "table": {"type": "string", "description": "Table name"},
+                        "column": {"type": "string", "description": "JSON column name"},
+                        "merge_data": {
+                            "anyOf": [
+                                {"type": "object"},
+                                {"type": "string"}
+                            ],
+                            "description": "JSON data to merge (object or JSON string)"
+                        },
+                        "where_clause": {"type": "string", "description": "Optional WHERE clause", "default": ""},
+                        "strategy": {
+                            "type": "string",
+                            "enum": ["replace", "merge_deep", "merge_shallow"],
+                            "description": "Merge strategy for conflicts",
+                            "default": "merge_deep"
+                        }
+                    },
+                    "required": ["table", "column", "merge_data"]
+                }
+            ),
         ]
         
         # Add diagnostic tools if JSONB is supported
@@ -3951,6 +4104,312 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 result = isolated_test_jsonb_conversion(arguments["json_str"])
                 
                 return [types.TextContent(type="text", text=json_module.dumps(result, indent=2))]
+
+            # Handle JSON helper tools (Issue #25)
+            elif name == "json_insert":
+                if not arguments:
+                    raise ValueError("Missing arguments")
+                
+                required_args = ["table", "column", "data"]
+                for arg in required_args:
+                    if arg not in arguments:
+                        raise ValueError(f"Missing required argument: {arg}")
+                
+                try:
+                    query_builder = JSONQueryBuilder()
+                    query, params, validation_result = query_builder.build_json_insert_query(
+                        table=arguments["table"],
+                        column=arguments["column"],
+                        data=arguments["data"],
+                        where_clause=arguments.get("where_clause", ""),
+                        merge_strategy=arguments.get("merge_strategy", "replace")
+                    )
+                    
+                    if not validation_result.get("valid", False):
+                        return [types.TextContent(
+                            type="text", 
+                            text=json_module.dumps({
+                                "success": False,
+                                "error": validation_result.get("error", "Validation failed"),
+                                "suggestions": validation_result.get("suggestions", [])
+                            }, indent=2)
+                        )]
+                    
+                    # Execute the query
+                    result = db._execute_query(query, params)
+                    
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": True,
+                            "result": result,
+                            "validation": validation_result
+                        }, indent=2)
+                    )]
+                    
+                except Exception as e:
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": False,
+                            "error": f"JSON insert failed: {str(e)}"
+                        }, indent=2)
+                    )]
+            
+            elif name == "json_update":
+                if not arguments:
+                    raise ValueError("Missing arguments")
+                
+                required_args = ["table", "column", "path", "value"]
+                for arg in required_args:
+                    if arg not in arguments:
+                        raise ValueError(f"Missing required argument: {arg}")
+                
+                try:
+                    query_builder = JSONQueryBuilder()
+                    query, params, validation_result = query_builder.build_json_update_query(
+                        table=arguments["table"],
+                        column=arguments["column"],
+                        path=arguments["path"],
+                        value=arguments["value"],
+                        where_clause=arguments.get("where_clause", ""),
+                        create_path=arguments.get("create_path", False)
+                    )
+                    
+                    if not validation_result.get("valid", False):
+                        return [types.TextContent(
+                            type="text", 
+                            text=json_module.dumps({
+                                "success": False,
+                                "error": validation_result.get("error", "Validation failed"),
+                                "suggestions": validation_result.get("suggestions", [])
+                            }, indent=2)
+                        )]
+                    
+                    # Execute the query
+                    result = db._execute_query(query, params)
+                    
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": True,
+                            "result": result,
+                            "validation": validation_result
+                        }, indent=2)
+                    )]
+                    
+                except Exception as e:
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": False,
+                            "error": f"JSON update failed: {str(e)}"
+                        }, indent=2)
+                    )]
+            
+            elif name == "json_select":
+                if not arguments:
+                    raise ValueError("Missing arguments")
+                
+                required_args = ["table", "column", "paths"]
+                for arg in required_args:
+                    if arg not in arguments:
+                        raise ValueError(f"Missing required argument: {arg}")
+                
+                try:
+                    query_builder = JSONQueryBuilder()
+                    query, params, validation_result = query_builder.build_json_select_query(
+                        table=arguments["table"],
+                        column=arguments["column"],
+                        paths=arguments["paths"],
+                        where_clause=arguments.get("where_clause", ""),
+                        output_format=arguments.get("output_format", "structured")
+                    )
+                    
+                    if not validation_result.get("valid", False):
+                        return [types.TextContent(
+                            type="text", 
+                            text=json_module.dumps({
+                                "success": False,
+                                "error": validation_result.get("error", "Validation failed"),
+                                "suggestions": validation_result.get("suggestions", [])
+                            }, indent=2)
+                        )]
+                    
+                    # Execute the query
+                    result = db._execute_query(query, params)
+                    
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": True,
+                            "result": result,
+                            "validation": validation_result
+                        }, indent=2)
+                    )]
+                    
+                except Exception as e:
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": False,
+                            "error": f"JSON select failed: {str(e)}"
+                        }, indent=2)
+                    )]
+            
+            elif name == "json_query":
+                if not arguments:
+                    raise ValueError("Missing arguments")
+                
+                required_args = ["table", "column"]
+                for arg in required_args:
+                    if arg not in arguments:
+                        raise ValueError(f"Missing required argument: {arg}")
+                
+                try:
+                    query_builder = JSONQueryBuilder()
+                    query, params, validation_result = query_builder.build_json_query_complex(
+                        table=arguments["table"],
+                        column=arguments["column"],
+                        filter_paths=arguments.get("filter_paths", {}),
+                        select_paths=arguments.get("select_paths", []),
+                        aggregate=arguments.get("aggregate", {}),
+                        group_by=arguments.get("group_by", ""),
+                        order_by=arguments.get("order_by", ""),
+                        limit=arguments.get("limit", 0) if arguments.get("limit", 0) > 0 else None
+                    )
+                    
+                    if not validation_result.get("valid", False):
+                        return [types.TextContent(
+                            type="text", 
+                            text=json_module.dumps({
+                                "success": False,
+                                "error": validation_result.get("error", "Validation failed"),
+                                "suggestions": validation_result.get("suggestions", [])
+                            }, indent=2)
+                        )]
+                    
+                    # Execute the query
+                    result = db._execute_query(query, params)
+                    
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": True,
+                            "result": result,
+                            "validation": validation_result
+                        }, indent=2)
+                    )]
+                    
+                except Exception as e:
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": False,
+                            "error": f"JSON query failed: {str(e)}"
+                        }, indent=2)
+                    )]
+            
+            elif name == "json_validate_path":
+                if not arguments or "path" not in arguments:
+                    raise ValueError("Missing path argument")
+                
+                try:
+                    path_validator = JSONPathValidator()
+                    validation_result = path_validator.validate_json_path(arguments["path"])
+                    
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps(validation_result, indent=2)
+                    )]
+                    
+                except Exception as e:
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "valid": False,
+                            "error": f"Path validation failed: {str(e)}"
+                        }, indent=2)
+                    )]
+            
+            elif name == "json_merge":
+                if not arguments:
+                    raise ValueError("Missing arguments")
+                
+                required_args = ["table", "column", "merge_data"]
+                for arg in required_args:
+                    if arg not in arguments:
+                        raise ValueError(f"Missing required argument: {arg}")
+                
+                try:
+                    # Validate merge data
+                    merge_data = arguments["merge_data"]
+                    if isinstance(merge_data, str):
+                        # Validate JSON string
+                        from .diagnostics_isolated import isolated_validate_json
+                        validation_result = isolated_validate_json(merge_data)
+                        if not validation_result['valid']:
+                            return [types.TextContent(
+                                type="text", 
+                                text=json_module.dumps({
+                                    "success": False,
+                                    "error": f"Invalid merge data JSON: {validation_result.get('message', 'Unknown error')}"
+                                }, indent=2)
+                            )]
+                        merge_data = validation_result['parsed']
+                    
+                    # Security check
+                    security_result = validate_json_security(merge_data)
+                    if not security_result['safe']:
+                        return [types.TextContent(
+                            type="text", 
+                            text=json_module.dumps({
+                                "success": False,
+                                "error": "Security violation detected in merge data",
+                                "security_details": security_result
+                            }, indent=2)
+                        )]
+                    
+                    # Build merge query using json_patch or json_set
+                    table = arguments["table"]
+                    column = arguments["column"]
+                    where_clause = arguments.get("where_clause", "")
+                    strategy = arguments.get("strategy", "merge_deep")
+                    
+                    if strategy in ["merge_deep", "merge_shallow"]:
+                        # Use json_patch for merging
+                        merge_json_str = json_module.dumps(merge_data)
+                        query = f"UPDATE {table} SET {column} = json_patch({column}, ?)"
+                        params = [merge_json_str]
+                    else:  # replace
+                        merge_json_str = json_module.dumps(merge_data)
+                        query = f"UPDATE {table} SET {column} = ?"
+                        params = [merge_json_str]
+                    
+                    if where_clause:
+                        query += f" WHERE {where_clause}"
+                    
+                    # Execute the query
+                    result = db._execute_query(query, params)
+                    
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": True,
+                            "result": result,
+                            "strategy": strategy,
+                            "security_check": "passed"
+                        }, indent=2)
+                    )]
+                    
+                except Exception as e:
+                    return [types.TextContent(
+                        type="text", 
+                        text=json_module.dumps({
+                            "success": False,
+                            "error": f"JSON merge failed: {str(e)}"
+                        }, indent=2)
+                    )]
 
             # Handle database administration tools
             elif name == "vacuum_database":
