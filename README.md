@@ -1,12 +1,12 @@
 # SQLite MCP Server
 
-*Last Updated: September 20, 2025 12:11 PM EST – v2.5.0*
+*Last Updated: September 22, 2025 1:30 AM EST – v2.5.1*
 
-*Enterprise-grade SQLite with AI-native capabilities – v2.5.0*
+*Enterprise-grade SQLite with AI-native JSON auto-normalization – v2.5.1*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v2.50-green)
+![Version](https://img.shields.io/badge/version-v2.5.1-green)
 
 Transform SQLite into a powerful, AI-ready database engine with **69 specialized tools** for advanced analytics, text processing, vector search, geospatial operations, and intelligent workflow automation.
 
@@ -121,13 +121,13 @@ python test_runner.py --quick
 ```
 
 ### **🔥 Core Capabilities**
+- 🤖 **JSON Auto-Normalization** - Automatically fixes Python-style JSON (single quotes, True/False, None)
+- 🛡️ **Built-in Security** - SQL injection protection with automatic parameter binding
 - 📊 **Statistical Analysis** - Descriptive stats, percentiles, time series analysis
 - 🔍 **Advanced Text Processing** - Regex, fuzzy matching, phonetic search, similarity
 - 🧠 **Vector/Semantic Search** - AI-native embeddings, cosine similarity, hybrid search
 - 🗺️ **SpatiaLite Geospatial** - Enterprise GIS with spatial indexing and operations
-- 📝 **JSONB Binary Storage** - Efficient JSON with 15% space savings and faster parsing
 - 🔐 **Transaction Safety** - Auto-wrapped transactions with rollback protection
-- 🛡️ **SQL Injection Protection** - Parameter binding prevents injection attacks
 - 🎛️ **69 Specialized Tools** - Complete database administration and analytics suite
 
 ### **🏢 Enterprise Features**
@@ -195,9 +195,32 @@ docker run -i --rm \
   --db-path /workspace/dev.db
 ```
 
+### **🤖 JSON Auto-Normalization - Just Works!**
+
+**NEW in v2.5.1:** Write JSON naturally - the server automatically fixes common formatting issues:
+
+```javascript
+// ✅ These all work automatically (auto-normalized):
+write_query({
+  "query": "INSERT INTO products (data) VALUES (?)",
+  "params": [{'name': 'Product', 'active': True, 'price': None, 'tags': ['new', 'sale',]}]
+})
+
+// ✅ Python-style JSON automatically becomes valid JSON:
+// {'name': 'Product', 'active': True, 'price': None} 
+// → {"name": "Product", "active": true, "price": null}
+```
+
+**Auto-fixes:**
+- 🔧 Single quotes → Double quotes  
+- 🔧 Python `True`/`False` → JSON `true`/`false`
+- 🔧 Python `None` → JSON `null`
+- 🔧 Trailing commas removed
+- 🛡️ Security validation prevents malicious input
+
 ### **🛡️ Enhanced Parameter Binding**
 
-**NEW in v2.5.0:** Built-in SQL injection protection with automatic JSON serialization:
+**Built-in SQL injection protection with automatic JSON serialization:**
 
 ```javascript
 // ✅ SECURE: Use parameter binding (recommended)
@@ -260,13 +283,13 @@ The SQLite MCP Server provides **69 specialized tools** across **13 categories**
 
 ## 🏆 **Why Choose SQLite MCP Server?**
 
+✅ **AI-Friendly** - JSON auto-normalization means fewer errors for AI teams  
+✅ **Just Works** - Built-in security and parameter binding with zero configuration  
 ✅ **Instantly Testable** - Validate all 69 tools in 30 seconds  
 ✅ **Production Ready** - Enterprise-grade testing and validation  
-✅ **AI-Native** - Built specifically for LLM integration  
 ✅ **Comprehensive** - Everything you need in one package  
 ✅ **Docker Ready** - Containerized for easy deployment  
-✅ **Well Documented** - Complete guides and examples  
-✅ **Active Development** - Regular updates and improvements
+✅ **Zero Breaking Changes** - All existing code continues to work
 
 [⬆️ Back to Table of Contents](#-table-of-contents)  
 
