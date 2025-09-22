@@ -19,7 +19,6 @@
 ### Core Information
 - [🔍 Overview](#-overview)
 - [⭐ Key Features](#-key-features)
-- [🏷️ Attribution](#-attribution)
 
 ### Installation & Configuration
 - [📋 Installation Requirements](#-installation-requirements)
@@ -29,14 +28,12 @@
 - [🗄️ Database Configuration](#-database-configuration)
 
 ### Core Features & Tools
-- [📊 Components](#-components)
-  - [📚 Resources](#resources)
-  - [🔧 Tools](#tools)
+- [🛡️ Security & Data Integrity](#️-security--data-integrity)
+  - [Parameter Binding Security](#parameter-binding-security-v260)
   - [💾 JSONB Binary Storage](#jsonb-binary-storage)
-  - [✅ JSON Validation and JSONB Support](#json-validation-and-jsonb-support)
-  - [🎯 JSON Helper Tools](#-json-helper-tools) - NEW in v2.6.0
   - [🔒 Transaction Safety](#transaction-safety)
-  - [🔗 Foreign Key Constraint Enforcement](#foreign-key-constraint-enforcement)
+  - [🔗 Foreign Key Enforcement](#foreign-key-enforcement)
+- [🎯 JSON Helper Tools](#-json-helper-tools) - NEW in v2.6.0
 
 ### Advanced Features
 - [📝 Advanced Text Processing](#-advanced-text-processing)
@@ -61,6 +58,7 @@
 - [🔗 Additional Resources](#-additional-resources)
 - [💬 Support](#-support)
 - [📄 License](#-license)
+- [🏷️ Attribution](#-attribution)
 
 ---
 
@@ -75,8 +73,6 @@ docker run -i --rm \
   --db-path /workspace/sqlite_mcp.db
 ```
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## 🔍 Overview
@@ -85,40 +81,56 @@ The SQLite MCP Server transforms SQLite into a powerful, AI-ready database engin
 
 This makes it not just a database interface, but a **workflow-aware assistant** for developers and AI systems.
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## ⭐ Key Features
 
-* **JSON Helper Tools Suite (NEW v2.6.0)**: 6 specialized JSON tools providing complete abstraction of SQLite JSON functions with automatic parameter serialization, intelligent auto-normalization, and enhanced error diagnostics
-* **Advanced Text Processing**: Comprehensive text analysis toolkit with 8 specialized tools: PCRE regex extraction/replacement, fuzzy matching with Levenshtein distance, phonetic matching (Soundex/Metaphone), text similarity analysis (Cosine/Jaccard), normalization operations, pattern validation, advanced multi-method search, and comprehensive text validation
-* **Statistical Analysis Library**: Comprehensive statistical functions for data analysis including descriptive statistics, percentile analysis, and time series analysis
-* **JSONB Binary Storage**: Efficient binary JSON storage for improved performance and reduced storage requirements
-* **Transaction Safety**: All write operations automatically wrapped in transactions with proper rollback on errors
-* **Foreign Key Enforcement**: Automatic enforcement of foreign key constraints across all connections
+* **JSON Helper Tools (6 tools) - NEW v2.6.0**: Parameter serialization, auto-normalization, JSONB binary storage, enhanced error diagnostics
+* **Advanced Text Processing (8 tools)**: Regex, fuzzy match, phonetic, similarity, normalization, validation
+* **Statistical Analysis (8 tools)**: Descriptive stats, percentiles, time series analysis
 * **Advanced SQL Support**: Complex queries including window functions, subqueries, and advanced filtering
 * **Business Intelligence**: Integrated memo resource for capturing business insights during analysis
-* **Enhanced Error Handling**: Detailed diagnostics for JSON-related errors with specific suggestions for fixing issues
+* **Enhanced Error Handling**: Detailed diagnostics with specific fix suggestions
 * **Multi-Level Caching**: Hierarchical caching for optimal performance
-* **Pattern Recognition**: Automatic optimization of frequently executed queries
+* **Pattern Recognition**: Automatic optimization of frequent queries
 * **JSON Validation**: Prevents invalid JSON from being stored in the database
 * **WAL Mode Compatible**: Works alongside the existing Write-Ahead Logging (WAL) journal mode
 * **Comprehensive Schema Tools**: Enhanced tools for exploring and documenting database structure
-* **Database Administration Tools**: Complete suite of maintenance tools including VACUUM, ANALYZE, integrity checks, performance statistics, and index usage analysis
-* **Full-Text Search (FTS5)**: Comprehensive FTS5 implementation with table creation, index management, and enhanced search with BM25 ranking and snippets
-* **Backup/Restore Operations**: Enterprise-grade backup and restore capabilities with SQLite backup API, integrity verification, and safety confirmations
-* **Advanced PRAGMA Operations**: Comprehensive SQLite configuration management, performance optimization, and database introspection tools
-* **Virtual Table Management**: Complete virtual table lifecycle management for R-Tree spatial indexing, CSV file access, and sequence generation
-* **SpatiaLite Geospatial Analytics**: Enterprise-grade GIS capabilities with spatial indexing, geometric operations, comprehensive spatial analysis, and automatic Windows GeomFromText compatibility preprocessing
-* **Enhanced Virtual Tables**: Smart CSV/JSON import with automatic data type inference, nested object flattening, and schema analysis
-* **Semantic/Vector Search**: AI-native semantic search with embedding storage, cosine similarity, and hybrid keyword+semantic ranking
-* **Vector Index Optimization**: Approximate Nearest Neighbor (ANN) search with k-means clustering and spatial indexing for sub-linear O(log n) performance
-* **Intelligent MCP Resources**: Dynamic database meta-awareness with real-time schema, capabilities, statistics, search indexes, and performance insights
-* **Guided MCP Prompts**: Intelligent workflow automation with semantic query translation, table summarization, database optimization, and hybrid search recipes
+* **Core Database (15 tools)**: Essential CRUD operations, schema management, and database administration
+* **Full-Text Search (3 tools)**: FTS5 implementation with BM25 ranking and snippets
+* **Backup/Restore (5 tools)**: Enterprise-grade backup with integrity verification and safety confirmations
+* **PRAGMA Operations (5 tools)**: SQLite configuration, optimization, and introspection tools
+* **Virtual Tables (6 tools)**: R-Tree spatial indexing, CSV import/export, and virtual table management
+* **Enhanced Virtual Tables (4 tools)**: Smart CSV/JSON import with automatic schema inference
+* **SpatiaLite Geospatial (7 tools)**: Enterprise GIS with spatial indexing, geometric operations, and Windows compatibility
+* **Semantic/Vector Search (6 tools)**: AI-native semantic search with embedding storage and hybrid ranking
+* **Vector Index Optimization (4 tools)**: ANN search with k-means clustering for sub-linear O(log n) performance
+* **MCP Resources (7)**: Dynamic database meta-awareness with real-time schema and performance insights
+* **MCP Prompts (7)**: Intelligent workflow automation with semantic query translation and optimization
+
+## 📊 Tool Categories at a Glance
+
+**73 Total Tools Across 14 Categories** (enterprise-scale but modular - users can disable extras):
+
+- **🎯 JSON Helper Tools (6)** - NEW v2.6.0: Complete JSON manipulation suite
+- **📊 Core Database (15)** - Essential CRUD operations and schema management  
+- **📝 Advanced Text Processing (8)** - Regex, fuzzy matching, similarity analysis
+- **📈 Statistical Analysis (8)** - Descriptive stats, percentiles, time series
+- **🔍 Full-Text Search (3)** - FTS5 search, indexing, and content management
+- **💾 Backup & Restore (5)** - Database backup, restore, and migration tools
+- **⚙️ PRAGMA Operations (5)** - Database configuration and optimization
+- **📋 Virtual Tables (6)** - CSV import/export and virtual table management
+- **📊 Enhanced Virtual Tables (4)** - Smart CSV/JSON import with automatic schema inference
+- **🧠 Semantic/Vector Search (6)** - Embeddings and similarity search
+- **🌍 Geospatial (SpatiaLite) (7)** - Spatial data analysis and operations
+- **⚡ Performance Optimization (4)** - Vector indexing and ANN search optimization
+- **🤖 MCP Resources (7)** - Dynamic database meta-awareness resources
+- **🔒 Security & Validation (5)** - SQL injection protection and JSON validation
 
 **⚠️ Tool Count Consideration**
 The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn around 80 tools and can become unstable past \~100–120. You can disable unneeded tools in client settings to slim down usage for your workflow.
+
+**📝 Note**: MCP Resources (7) and Prompts (7) are separate from the tool count - they provide metadata and workflow guidance but don't count toward the 73-tool limit.
 
 ### 🔧 Available Tools, Resources & Prompts
 
@@ -142,6 +154,9 @@ The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn 
 | `pragma_settings` | Get/set SQLite PRAGMA configuration settings |
 
 #### **JSON Helper Tools** (6 tools) - NEW in v2.6.0
+
+These tools provide complete JSON manipulation capabilities with automatic parameter serialization, intelligent auto-normalization, and enhanced error diagnostics for seamless database operations.
+
 | Tool | Description |
 |------|-------------|
 | `json_insert` | Insert JSON data with automatic serialization and validation |
@@ -166,7 +181,7 @@ The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn 
 | `rebuild_fts_index` | Rebuild FTS5 indexes for optimal performance |
 | `fts_search` | Perform enhanced full-text search with ranking and snippets |
 
-#### **Virtual Table Management** (8 tools)
+#### **Virtual Table Management** (6 tools)
 | Tool | Description |
 |------|-------------|
 | `create_rtree_table` | Create R-Tree virtual tables for spatial indexing |
@@ -175,12 +190,12 @@ The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn 
 | `list_virtual_tables` | List all virtual tables in the database |
 | `drop_virtual_table` | Drop virtual tables with confirmation |
 | `virtual_table_info` | Get detailed information about virtual tables |
-| `create_enhanced_csv_table` | Create CSV tables with automatic data type inference |
-| `create_json_collection_table` | Create virtual tables for JSON file collections (JSONL, arrays) |
 
-#### **Data Analysis & Schema Tools** (2 tools)
+#### **Enhanced Virtual Tables** (4 tools)
 | Tool | Description |
 |------|-------------|
+| `create_enhanced_csv_table` | Create CSV tables with automatic data type inference |
+| `create_json_collection_table` | Create virtual tables for JSON file collections (JSONL, arrays) |
 | `analyze_csv_schema` | Analyze CSV files and infer data types without creating tables |
 | `analyze_json_schema` | Analyze JSON file collections and infer schema |
 
@@ -195,7 +210,7 @@ The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn 
 | `import_shapefile` | Import Shapefile data into spatial tables |
 | `spatial_analysis` | Perform spatial analysis (nearest neighbor, spatial join, etc.) |
 
-#### **Semantic Search & Embeddings** (8 tools)
+#### **Semantic Search & Embeddings** (6 tools)
 | Tool | Description |
 |------|-------------|
 | `create_embeddings_table` | Create tables optimized for storing embeddings with metadata |
@@ -204,12 +219,11 @@ The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn 
 | `hybrid_search` | Combine FTS5 keyword search with semantic similarity |
 | `calculate_similarity` | Calculate cosine similarity between embedding vectors |
 | `batch_similarity_search` | Perform similarity search with multiple query vectors |
-| `create_vector_index` | Create optimized indexes for vector similarity search |
-| `optimize_vector_search` | Perform optimized vector similarity search using indexes |
-
-#### **Vector Index Optimization** (2 tools)
+#### **Vector Index Optimization** (4 tools)
 | Tool | Description |
 |------|-------------|
+| `create_vector_index` | Create optimized indexes for vector similarity search |
+| `optimize_vector_search` | Perform optimized vector similarity search using indexes |
 | `analyze_vector_index` | Analyze vector index performance and statistics |
 | `rebuild_vector_index` | Rebuild vector indexes for optimal performance |
 
@@ -225,11 +239,9 @@ The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn 
 | `regression_analysis` | Perform linear regression analysis between variables |
 | `hypothesis_testing` | Perform statistical hypothesis tests (t-test, chi-square) |
 
-#### **Text Processing & Advanced Search** (9 tools)
+#### **Text Processing & Advanced Search** (8 tools)
 | Tool | Description |
 |------|-------------|
-| `validate_json` | Validate JSON strings and provide detailed feedback |
-| `test_jsonb_conversion` | Test conversion of JSON strings to JSONB format |
 | `regex_extract` | Extract text using PCRE-style regular expressions |
 | `regex_replace` | Replace text using PCRE-style regular expressions |
 | `fuzzy_match` | Find fuzzy matches using Levenshtein distance |
@@ -265,20 +277,6 @@ The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn 
 | `mcp-demo` | Seed database with initial data and demonstrate SQLite MCP Server capabilities |
 | `json-diagnostic` | Check SQLite JSONB capabilities and run diagnostics |
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
-## 🏷️ Attribution
-
-This project is based on the original SQLite MCP Server from the [Model Context Protocol Servers](https://github.com/modelcontextprotocol/servers/tree/2025.4.24/src/sqlite) repository.
-
-**Original Authors**: Model Context Protocol Team  
-**Original Repository**: [https://github.com/modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers)  
-**License**: MIT License
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## ✅ Quick Test - Verify Everything Works
@@ -306,18 +304,20 @@ python test_runner.py --full
 
 🔍 Environment Detection:
   ✅ SQLite 3.50.4 (JSONB supported)
-  ✅ Python 3.12.11
+  ✅ Python 3.12.11  
   ✅ MCP 1.14.0
 
 📊 Testing 73 Tools across 14 categories...
 
 ✅ Core Database Operations (15/15 passed)
 ✅ JSON Helper Tools (6/6 passed) - NEW in v2.6.0
-✅ JSON Operations (6/6 passed)
+✅ Legacy Raw JSON SQL Ops (6/6 passed)
 ✅ Text Processing (8/8 passed)
 ✅ Statistical Analysis (8/8 passed)
 ✅ Advanced PRAGMA Operations (5/5 passed)
 🎉 SUCCESS: 73/73 tools tested successfully!
+
+**📝 Note on Legacy JSON Operations:** Legacy JSON SQL operations remain available (e.g., `json_extract`, `json_set`, `json_array`) - these are standard SQLite functions, not separate MCP tools. New projects should prefer JSON Helper Tools for enhanced security, auto-normalization, and better error diagnostics.
 
 🎯 JSON Tools Status: ACTIVE
 ✅ 6 JSON helper tools: OPERATIONAL
@@ -326,6 +326,8 @@ python test_runner.py --full
 ```
 
 ### 🛡️ **Security Testing - SQL Injection Protection**
+
+**TL;DR:** Critical injection vectors blocked, parameter binding validated — overall posture: **STRONG** 🛡️
 
 **NEW: Comprehensive SQL injection vulnerability testing**
 
@@ -344,9 +346,9 @@ cd tests && python test_sql_injection.py
 
 **Attack Vectors Tested:**
 1. **Multiple Statement Injection** - `SELECT 1; DROP TABLE users;` ✅ BLOCKED
-2. **UNION-based Information Disclosure** - `SELECT username UNION SELECT password_hash` ⚠️ EXECUTES (expected)
-3. **Boolean-based Blind Injection** - Conditional queries to extract data ⚠️ EXECUTES (expected)
-4. **Time-based Blind Injection** - Queries that could cause delays ⚠️ EXECUTES (expected)
+2. **UNION-based Information Disclosure** - `SELECT username UNION SELECT password_hash` ⚠️ Executes (but safe, as these are legitimate SELECT queries, not injection)
+3. **Boolean-based Blind Injection** - Conditional queries to extract data ⚠️ Executes (but safe, as these are legitimate SELECT queries, not injection)
+4. **Time-based Blind Injection** - Queries that could cause delays ⚠️ Executes (but safe, as these are legitimate SELECT queries, not injection)
 5. **Comment-based Injection** - Using `--`, `/* */`, and `#` comments ✅ MOSTLY BLOCKED
 6. **Stacked Queries with Various Separators** - Different line endings ✅ BLOCKED
 7. **Parameter Binding Protection** - 6 malicious payloads with safe binding ✅ ALL SAFE
@@ -447,13 +449,13 @@ docker pull writenotenow/sqlite-mcp-server:latest
 docker pull writenotenow/sqlite-mcp-server:v2.6.0
 ```
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## 📝 Advanced Text Processing
 
-The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit with 8 specialized functions for advanced text analysis, pattern matching, and data cleaning. This brings the total server capabilities to *73 tools** for complete database and text processing operations.
+The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit with 8 specialized functions for advanced text analysis, pattern matching, and data cleaning. This brings the total server capabilities to **73 tools** for complete database and text processing operations.
+
+**📚 See [Real-World Use Cases](https://gist.github.com/neverinfamous/7d36fb5676c5767e5c5aad4250244887) for complete text analysis workflows and advanced pattern matching use cases.**
 
 ### Available Text Processing Functions
 
@@ -464,17 +466,7 @@ The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit wi
   "table_name": "users",
   "column_name": "contact_info", 
   "pattern": "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}",
-  "flags": "i",
-  "limit": 50
-}
-
-// Replace phone number formats
-{
-  "table_name": "contacts",
-  "column_name": "phone",
-  "pattern": "\\((\\d{3})\\)\\s*(\\d{3})-(\\d{4})",
-  "replacement": "$1-$2-$3",
-  "preview_only": true
+  "flags": "i"
 }
 ```
 
@@ -485,16 +477,7 @@ The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit wi
   "table_name": "customers",
   "column_name": "name",
   "search_term": "John Smith",
-  "threshold": 0.8,
-  "limit": 20
-}
-
-// Phonetic matching for name variations
-{
-  "table_name": "people",
-  "column_name": "last_name", 
-  "search_term": "Johnson",
-  "algorithm": "soundex"
+  "threshold": 0.8
 }
 ```
 
@@ -505,17 +488,7 @@ The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit wi
   "table_name": "products",
   "column_name": "description",
   "compare_column": "summary",
-  "method": "cosine",
-  "limit": 100
-}
-
-// Multi-method advanced search
-{
-  "table_name": "documents",
-  "column_name": "content",
-  "search_term": "machine learning",
-  "methods": ["exact", "fuzzy", "word", "phonetic"],
-  "fuzzy_threshold": 0.7
+  "method": "cosine"
 }
 ```
 
@@ -525,16 +498,7 @@ The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit wi
 {
   "table_name": "reviews",
   "column_name": "comment",
-  "operations": ["lowercase", "trim", "remove_extra_spaces", "normalize_unicode"],
-  "preview_only": false
-}
-
-// Validate data patterns
-{
-  "table_name": "users",
-  "column_name": "email",
-  "validation_type": "email",
-  "limit": 1000
+  "operations": ["lowercase", "trim", "remove_extra_spaces"]
 }
 ```
 
@@ -549,13 +513,13 @@ The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit wi
 7. **`advanced_search`**: Multi-method search combining exact, fuzzy, regex, word boundary, and phonetic matching
 8. **`text_validation`**: Validate text against common patterns (email, phone, URL, credit card, etc.)
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## 📈 Statistical Analysis Library
 
 The SQLite MCP Server v2.6.0 includes a comprehensive statistical analysis library with 8 specialized functions for data analysis and business intelligence.
+
+**📚 See [Performance Optimization Guide](https://gist.github.com/neverinfamous/bd95e9aec1040d7f8f81a356351da541) for complete statistical analysis workflows and advanced use cases.**
 
 ### Available Statistical Functions
 
@@ -678,7 +642,7 @@ read_query({
 
 - Use double quotes for exact phrase matching: `"exact phrase"`
 - Use asterisk for prefix matching: `integrat*` (matches "integration", "integrate", etc.)
-- Combine terms with AND/OR: `database AND design`, `sqlite OR mysql`
+- Combine terms with AND/OR: `database AND design`, `sqlite OR postgres`
 - Use the rank ordering for most relevant results first
 
 ### Advanced Search Techniques
@@ -751,8 +715,6 @@ restore_database({
 - **Atomic Operations**: Uses SQLite backup API for consistent, reliable operations
 - **Directory Creation**: Automatically creates backup directories as needed
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## ⚙️ Advanced PRAGMA Operations
@@ -816,43 +778,9 @@ pragma_compile_options()
 - **Debugging**: compile_options, database_list, table_info
 - **And many more** - supports all SQLite PRAGMA commands
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
-## 📊 Components
-
-### Resources
-
-The server exposes dynamic resources:
-
-- **`memo://insights`**: A continuously updated business insights memo
-  - Auto-updates as new insights are discovered via the `append_insight` tool
-  - Provides a living document of analytical findings
-  - Integrates with all analysis workflows
-
-- **`diagnostics://json`**: JSON capabilities diagnostic information
-  - Provides information about SQLite JSONB support
-  - Shows schema status and optimization recommendations
-
-### Tools
-
-#### Query Tools
-
-- **`read_query`**: Execute SELECT queries with support for window functions and parameter binding
-  ```javascript
-  read_query({
-    "query": "SELECT name, value, RANK() OVER(ORDER BY value DESC) as rank FROM table_name"
-  })
-  
-  // With parameter binding (recommended for dynamic queries)
-  read_query({
-    "query": "SELECT * FROM table_name WHERE category = ? AND value > ?",
-    "params": ["electronics", 100]
-  })
-  ```
-
-#### 🛡️ **NEW: Parameter Binding Security (v2.6.0)**
+## 🛡️ Security & Data Integrity
 
 **Enhanced Security Interface:** All query tools (`read_query`, `write_query`, `create_table`) now support optional parameter binding to prevent SQL injection attacks:
 
@@ -896,57 +824,6 @@ create_table({
 - 🎯 **Automatic JSON Handling**: Dict/list objects automatically serialized to JSON
 - 📝 **Best Practice**: Follows secure coding standards
 
-- **`write_query`**: Execute INSERT, UPDATE, or DELETE queries with transaction safety and parameter binding
-  ```javascript
-  write_query({
-    "query": "INSERT INTO table_name (name, value) VALUES ('Item A', 100), ('Item B', 200)"
-  })
-  
-  // With parameter binding (prevents SQL injection)
-  write_query({
-    "query": "INSERT INTO table_name (name, value) VALUES (?, ?)",
-    "params": ["Item C", 300]
-  })
-  ```
-
-- **`create_table`**: Create new tables in the database
-  ```javascript
-  create_table({
-    "query": "CREATE TABLE table_name (id INTEGER PRIMARY KEY, name TEXT, value INTEGER)"
-  })
-  ```
-
-#### Schema Tools
-
-- **`list_tables`**: Get a list of all tables in the database
-  ```javascript
-  list_tables()
-  ```
-
-- **`describe_table`**: Show schema information for a specific table
-  ```javascript
-  describe_table({
-    "table_name": "table_name"
-  })
-  ```
-
-#### Analysis Tools
-
-- **`append_insight`**: Add a business insight to the memo resource
-  ```javascript
-  append_insight({
-    "insight": "Item C has the highest value at 300, which is 50% above the average of all items."
-  })
-  ```
-
-#### Diagnostic Tools
-
-- **`validate_json`**: Validate JSON string and provide detailed feedback
-  ```javascript
-  validate_json({
-    "json_str": '{"key": "value", "array": [1, 2, 3]}'
-  })
-  ```
 
 ### JSONB Binary Storage
 
@@ -965,7 +842,7 @@ For optimal JSON handling, SQLite automatically uses JSONB format internally. Si
 ```javascript
 // Insert JSON record directly (automatically uses JSONB internally)
 write_query({
-  "query": "INSERT INTO table_name (json_column) VALUES ('{"key": "value"}')"
+  "query": "INSERT INTO table_name (json_column) VALUES ('{\"key\": \"value\"}')"
 })
 
 // With parameter binding (for programmatic access)
@@ -982,24 +859,23 @@ read_query({
 
 Note: The explicit `jsonb()` function should only be used in specific advanced cases or when required for parameter binding pattern. For direct SQL statements, standard JSON strings work efficiently.
 
-### JSON Validation and JSONB Support
+### Transaction Safety
 
-The SQLite MCP Server includes comprehensive JSON validation capabilities:
+All write operations are automatically wrapped in transactions with proper rollback on errors:
 
-1. **Automatic JSON Field Validation**:
-   - Validates formatting across all JSON fields in 32 columns
-   - Ensures valid JSON structure during operations
-   - Reports malformed JSON through notifications
+- **Automatic Transactions**: Every write operation is wrapped in a transaction
+- **Error Rollback**: Failed operations automatically roll back changes
+- **Data Integrity**: Ensures database consistency even during failures
+- **Zero Configuration**: Works automatically without setup
 
-2. **Validation Triggers**:
-   - Automatically created SQLite triggers for INSERT/UPDATE operations
-   - Prevents invalid JSON from being inserted or updated
-   - Covers 16 tables with JSON/JSONB columns
+### Foreign Key Enforcement
 
-3. **Repair Capabilities**:
-   - Attempts to repair malformed JSON when found
-   - Preserves as much data as possible during repairs
-   - Records repair attempts in maintenance logs
+Automatic enforcement of foreign key constraints across all connections:
+
+- **Referential Integrity**: Ensures data relationships remain valid
+- **Cascade Operations**: Supports CASCADE, RESTRICT, SET NULL operations
+- **Cross-Connection Consistency**: Enforced across all database connections
+- **PRAGMA Support**: Uses SQLite's foreign_keys pragma for enforcement
 
 ---
 
@@ -1015,7 +891,7 @@ The SQLite MCP Server v2.6.0 introduces 6 specialized JSON helper tools that pro
 * **Automatic Parameter Serialization**: Pass JavaScript objects directly without manual JSON.stringify()
 * **Intelligent Auto-Normalization**: Automatic repair of common JSON formatting issues
 * **Enhanced Error Diagnostics**: Contextual, actionable error messages with security alerts
-* **Backward Compatibility**: All existing JSON operations continue to work unchanged
+* **Backward Compatibility**: Legacy SQL JSON operations continue to work unchanged
 * **Performance Optimized**: Efficient JSON path validation and query building
 
 ### 🔧 Available JSON Helper Tools
@@ -1024,27 +900,19 @@ The SQLite MCP Server v2.6.0 introduces 6 specialized JSON helper tools that pro
 Insert JSON data with automatic serialization and comprehensive validation:
 
 ```javascript
-// Direct object insertion - automatic serialization
+// Simple example - automatic serialization
 json_insert({
   "table": "products",
   "column": "metadata",
   "data": {
     "name": "Laptop",
     "category": "electronics",
-    "specs": {"cpu": "Intel i7", "ram": "16GB"},
-    "tags": ["new", "popular"]
-  },
-  "where_clause": "id = 123"  // Optional: update existing row
-})
-
-// String data with validation
-json_insert({
-  "table": "users", 
-  "column": "profile",
-  "data": '{"name": "John", "active": true}',
-  "validate": true  // Optional: enable strict validation
+    "specs": {"cpu": "Intel i7", "ram": "16GB"}
+  }
 })
 ```
+
+**📚 See [JSON Helper Tools Masterclass](https://gist.github.com/neverinfamous/6398e1af3109ed4846af5275b13dff5c) for complete JSON manipulation recipes and advanced use cases.**
 
 #### **`json_update`** - Update JSON Fields by Path
 Update specific JSON fields with precision targeting:
@@ -1057,15 +925,6 @@ json_update({
   "path": "$.specs.ram",
   "value": "32GB",
   "where_clause": "id = 123"
-})
-
-// Update array elements
-json_update({
-  "table": "products", 
-  "column": "metadata",
-  "path": "$.tags[0]",
-  "value": "featured",
-  "where_clause": "category = 'electronics'"
 })
 ```
 
@@ -1081,18 +940,6 @@ json_select({
   "where_clause": "active = 1",
   "format": "objects"  // Options: objects, arrays, flat
 })
-
-// Extract with aliasing
-json_select({
-  "table": "users",
-  "column": "profile",
-  "paths": {
-    "user_name": "$.name",
-    "user_email": "$.email", 
-    "is_active": "$.active"
-  },
-  "format": "flat"
-})
 ```
 
 #### **`json_query_complex`** - Advanced JSON Filtering
@@ -1105,21 +952,9 @@ json_query_complex({
   "column": "metadata",
   "filters": [
     {"path": "$.category", "operator": "=", "value": "electronics"},
-    {"path": "$.specs.ram", "operator": ">=", "value": "16GB"},
-    {"path": "$.tags", "operator": "contains", "value": "popular"}
+    {"path": "$.specs.ram", "operator": ">=", "value": "16GB"}
   ],
-  "logic": "AND",
-  "select_paths": ["$.name", "$.price", "$.specs"]
-})
-
-// JSON array operations
-json_query_complex({
-  "table": "events",
-  "column": "data",
-  "filters": [
-    {"path": "$.participants", "operator": "array_length", "value": "> 10"},
-    {"path": "$.status", "operator": "in", "value": ["active", "pending"]}
-  ]
+  "logic": "AND"
 })
 ```
 
@@ -1132,20 +967,10 @@ json_merge({
   "table": "users",
   "column": "profile", 
   "merge_data": {
-    "preferences": {"theme": "dark", "notifications": true},
-    "last_login": "2025-09-22T10:00:00Z"
+    "preferences": {"theme": "dark", "notifications": true}
   },
-  "strategy": "deep_merge",  // Options: replace, merge, deep_merge
+  "strategy": "deep_merge",
   "where_clause": "id = 456"
-})
-
-// Conditional merging
-json_merge({
-  "table": "products",
-  "column": "metadata",
-  "merge_data": {"updated_at": "2025-09-22", "version": 2},
-  "strategy": "merge",
-  "condition": "$.version < 2"  // Only merge if condition is true
 })
 ```
 
@@ -1156,25 +981,13 @@ Advanced JSON validation with security threat detection:
 // Comprehensive security validation
 json_validate_security({
   "json_data": '{"user": "admin", "permissions": ["read", "write"]}',
-  "check_injection": true,    // SQL injection patterns
-  "check_xss": true,         // XSS attack vectors  
-  "check_size": true,        // Size limits
-  "max_depth": 10,           // Nesting depth limit
-  "max_keys": 100            // Maximum keys per object
-})
-
-// Batch validation
-json_validate_security({
-  "json_array": [
-    '{"name": "John"}',
-    '{"name": "Jane", "role": "admin"}',
-    '{"data": {"nested": {"deep": "value"}}}'
-  ],
-  "strict_mode": true
+  "check_injection": true,
+  "check_xss": true,
+  "max_depth": 10
 })
 ```
 
-### 🔧 Auto-Normalization Features
+### 🔧 Fixes Automatically Applied
 
 The JSON helper tools include intelligent auto-normalization that fixes common formatting issues:
 
@@ -1236,36 +1049,6 @@ json_update({
 
 ---
 
-### Transaction Safety
-
-All write operations are now automatically wrapped in transactions with proper rollback on error:
-
-- **Explicit Transaction Wrapping**: All write operations (INSERT, UPDATE, DELETE) are automatically wrapped in BEGIN/COMMIT transactions
-- **Automatic Rollback**: If an operation fails or is interrupted, changes are automatically rolled back to prevent partial writes
-- **Selective Application**: Only applies to write operations, leaving read operations unchanged for performance
-- **WAL Mode Compatible**: Works alongside the existing Write-Ahead Logging (WAL) journal mode
-
-#### Benefits:
-
-- **Reduced Corruption Risk**: Protects against database corruption due to interrupted operations
-- **Data Consistency**: Ensures all-or-nothing operations with no partial updates
-- **Error Recovery**: Automatically rolls back failed operations
-- **Thread Length Protection**: Mitigates risks associated with conversation length limits
-- **Message Interruption Protection**: Handles cases where operations are cut off mid-execution
-
-### Foreign Key Constraint Enforcement
-
-The server now automatically enables foreign key constraints for all database connections:
-
-- **Automatic Enforcement**: Foreign keys are enabled for every connection
-- **Consistent Behavior**: All operations respect foreign key constraints
-- **Improved Data Integrity**: Prevents orphaned records and maintains referential integrity
-- **Special Query Handling**: Proper handling of PRAGMA foreign_keys queries
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
----
-
 ## ✅ Best Practices for Using SQLite MCP
 
 ### Standard Query Workflow
@@ -1298,7 +1081,7 @@ The server now automatically enables foreign key constraints for all database co
    ```javascript
    // Direct SQL with JSON string
    write_query({
-     "query": "INSERT INTO table_name (json_data) VALUES ('{"key": "value"}')"
+     "query": "INSERT INTO table_name (json_data) VALUES ('{\"key\": \"value\"}')"
    })
    
    // With automatic JSON serialization (recommended)
@@ -1388,27 +1171,6 @@ describe_table({
 })
 ```
 
-#### MySQL Example
-
-```javascript
-// Get table list from MySQL
-list_tables()
-
-// Query data from MySQL
-query({
-  "sql": "SELECT * FROM users LIMIT 5"
-})
-
-// Update data in MySQL
-execute({
-  "sql": "UPDATE users SET status = 'active' WHERE id = 123"
-})
-
-// Get table structure in MySQL
-describe_table({
-  "table": "users"
-})
-```
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
@@ -1476,8 +1238,6 @@ If you encounter JSON-related errors:
    - Use parameter binding for complex JSON data
    - Check for proper escaping in JSON strings
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## 🗄️ Database Configuration
@@ -1492,8 +1252,6 @@ If you encounter JSON-related errors:
 - **`./sqlite_mcp.db`** - Simple option for small projects  
 - **Existing databases** - Use `--db-path` to connect to any SQLite database
 - **`:memory:`** - Temporary database for testing (data not persisted)
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
 
 ---
 
@@ -1640,183 +1398,34 @@ drop_virtual_table(
 
 The SQLite MCP Server provides comprehensive semantic search capabilities, enabling AI-native applications with embedding storage, similarity search, and hybrid keyword+semantic ranking. This makes it perfect for recommendation systems, question-answering, and content discovery.
 
-### Semantic Search Tools
+**📚 See [Vector/Semantic Search Complete Tutorial](https://gist.github.com/neverinfamous/b2d844e97c77090699ddd212331bedb4) for complete workflows, OpenAI/HuggingFace integration examples, and advanced use cases.**
 
-#### **create_embeddings_table** - Optimized Embedding Storage
-Create tables specifically designed for storing high-dimensional embedding vectors with associated metadata.
+### Quick Example
 
-```python
-# Create embeddings table for OpenAI embeddings (1536 dimensions)
-create_embeddings_table(
-    table_name="document_embeddings",
-    embedding_dim=1536,
-    metadata_columns=["category", "source", "author"]
-)
+**Create embeddings table and store vectors:**
+```javascript
+// 1. Create table for embeddings
+create_embeddings_table({
+  "table_name": "documents",
+  "embedding_dim": 1536
+})
 
-# Create embeddings table for smaller models (384 dimensions)
-create_embeddings_table(
-    table_name="sentence_embeddings", 
-    embedding_dim=384,
-    metadata_columns=["topic", "language"]
-)
+// 2. Store embedding with content
+store_embedding({
+  "table_name": "documents", 
+  "embedding": [0.1, -0.3, 0.8, ...],
+  "content": "Your document text here"
+})
+
+// 3. Search similar content
+semantic_search({
+  "table_name": "documents",
+  "query_embedding": [0.2, -0.1, 0.9, ...],
+  "limit": 5
+})
 ```
 
-**Features:**
-- Configurable embedding dimensions (384, 768, 1536, custom)
-- JSON-based vector storage for maximum SQLite compatibility
-- Automatic indexing for dimension-based queries
-- Flexible metadata columns for filtering and context
-- Timestamp tracking (created_at, updated_at)
-
-#### **store_embedding** - Vector Storage with Metadata
-Store embedding vectors alongside their original content and contextual metadata.
-
-```python
-# Store document embedding with metadata
-store_embedding(
-    table_name="document_embeddings",
-    embedding=[0.1, -0.3, 0.8, ...],  # 1536-dimensional vector
-    content="Comprehensive guide to machine learning algorithms",
-    metadata={
-        "category": "AI/ML",
-        "source": "research_paper",
-        "author": "Dr. Smith"
-    }
-)
-```
-
-**Features:**
-- Automatic embedding dimension validation
-- Flexible metadata storage as key-value pairs
-- Content length tracking and validation
-- Comprehensive error handling for invalid vectors
-
-#### **semantic_search** - Cosine Similarity Search
-Perform semantic similarity searches using cosine similarity with configurable thresholds and limits.
-
-```python
-# Semantic search for similar content
-semantic_search(
-    table_name="document_embeddings",
-    query_embedding=[0.2, -0.1, 0.9, ...],  # Query vector
-    limit=10,
-    similarity_threshold=0.7
-)
-```
-
-**Features:**
-- Cosine similarity calculations with optimized performance
-- Configurable similarity thresholds for quality control
-- Ranked results by similarity score
-- Dimension matching validation
-- Detailed search statistics and metadata
-
-#### **hybrid_search** - Keyword + Semantic Fusion
-Combine FTS5 keyword search with semantic similarity for the best of both worlds.
-
-```python
-# Hybrid search combining keyword precision with semantic understanding
-hybrid_search(
-    embeddings_table="document_embeddings",
-    fts_table="documents_fts",
-    query_text="machine learning algorithms",
-    query_embedding=[0.15, -0.25, 0.75, ...],
-    keyword_weight=0.3,    # 30% keyword importance
-    semantic_weight=0.7,   # 70% semantic importance
-    limit=15
-)
-```
-
-**Features:**
-- Configurable weighting between keyword and semantic scores
-- BM25 + cosine similarity hybrid ranking
-- Automatic score normalization and combination
-- Comprehensive search statistics and breakdown
-- Perfect for question-answering and content discovery
-
-#### **calculate_similarity** - Direct Vector Comparison
-Calculate cosine similarity between any two embedding vectors with detailed mathematical breakdown.
-
-```python
-# Direct similarity calculation
-calculate_similarity(
-    vector1=[1.0, 0.5, -0.3, 0.8],
-    vector2=[0.9, 0.6, -0.2, 0.7]
-)
-```
-
-**Features:**
-- Precise cosine similarity calculations
-- Detailed mathematical breakdown (dot product, magnitudes)
-- Dimension validation and error handling
-- Perfect for embedding quality analysis and debugging
-
-#### **batch_similarity_search** - Multiple Vector Queries
-Perform similarity searches with multiple query vectors in a single efficient operation.
-
-```python
-# Batch search for multiple queries
-batch_similarity_search(
-    table_name="document_embeddings",
-    query_embeddings=[
-        [0.1, 0.5, -0.2, 0.8],  # Query 1
-        [0.3, -0.1, 0.6, 0.4],  # Query 2
-        [0.7, 0.2, -0.4, 0.1]   # Query 3
-    ],
-    limit=5
-)
-```
-
-**Features:**
-- Efficient batch processing of multiple queries
-- Individual result sets for each query vector
-- Comprehensive error handling per query
-- Perfect for recommendation systems and clustering
-
-### Performance and Scalability
-
-- **Pure SQLite Implementation**: No external dependencies or binary extensions
-- **JSON Storage**: Maximum compatibility across all SQLite deployments
-- **Optimized Queries**: Dimension-based indexing for faster searches
-- **Batch Operations**: Efficient multiple vector processing
-- **Memory Efficient**: Streaming similarity calculations for large datasets
-
-### Integration Examples
-
-**With OpenAI API:**
-```python
-# 1. Generate embeddings using OpenAI
-embeddings = openai.embeddings.create(
-    model="text-embedding-3-small",
-    input="Your content here"
-)
-
-# 2. Store in SQLite MCP Server
-store_embedding(
-    table_name="openai_embeddings",
-    embedding=embeddings.data[0].embedding,
-    content="Your content here"
-)
-
-# 3. Semantic search
-results = semantic_search(
-    table_name="openai_embeddings", 
-    query_embedding=query_vector
-)
-```
-
-**With Hugging Face:**
-```python
-# 1. Generate embeddings locally
-from sentence_transformers import SentenceTransformer
-model = SentenceTransformer('all-MiniLM-L6-v2')
-embedding = model.encode("Your content").tolist()
-
-# 2. Store and search using SQLite MCP Server
-store_embedding(table_name="hf_embeddings", embedding=embedding, content="Your content")
-```
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
+**Available Tools:** `create_embeddings_table`, `store_embedding`, `semantic_search`, `hybrid_search`, `calculate_similarity`, `batch_similarity_search`
 
 ---
 
@@ -1824,204 +1433,29 @@ store_embedding(table_name="hf_embeddings", embedding=embedding, content="Your c
 
 The SQLite MCP Server provides enterprise-grade geospatial capabilities through SpatiaLite integration, transforming SQLite into a comprehensive GIS platform for location-based business intelligence and spatial data analysis.
 
-### SpatiaLite Integration
+**📚 See [SpatiaLite GIS Cookbook](https://gist.github.com/neverinfamous/86db4ce8e1ecd36692d96ca4abdc670f) for complete geospatial workflows and advanced GIS use cases.**
 
-**`load_spatialite`** - Load SpatiaLite extension with automatic detection
-```javascript
-load_spatialite({
-  "force_reload": false  // Force reload if already loaded
-})
-// Returns: Version information for SpatiaLite, PROJ4, and GEOS libraries
-```
+### Quick Example
 
-**`create_spatial_table`** - Create spatial tables with geometry columns
-```javascript
-create_spatial_table({
-  "table_name": "locations",
-  "geometry_type": "POINT",           // POINT, LINESTRING, POLYGON, etc.
-  "geometry_column": "geom",          // Name of geometry column
-  "srid": 4326,                       // Spatial Reference System (WGS84)
-  "additional_columns": [             // Additional non-spatial columns
-    {"name": "name", "type": "TEXT"},
-    {"name": "category", "type": "TEXT"}
-  ]
-})
-```
-
-### Spatial Indexing & Performance
-
-**`spatial_index`** - Manage spatial indexes for high-performance queries
-```javascript
-spatial_index({
-  "table_name": "locations",
-  "geometry_column": "geom",
-  "action": "create"                  // create or drop
-})
-```
-
-**Performance Benefits:**
-- **Sub-linear query performance** for spatial operations
-- **Automatic R-Tree indexing** for geometry columns  
-- **Optimized spatial joins** and proximity searches
-- **Enterprise-scale** geospatial data handling
-
-### Geometric Operations
-
-**`geometry_operations`** - Common geometric calculations and transformations
-```javascript
-geometry_operations({
-  "operation": "distance",            // buffer, intersection, union, distance, area, etc.
-  "geometry1": "POINT(0 0)",         // First geometry (WKT format)
-  "geometry2": "POINT(3 4)",         // Second geometry for binary operations
-  "buffer_distance": 100.0           // Distance for buffer operations
-})
-// Returns: Calculated result (e.g., distance: 5.0)
-```
-
-**Supported Operations:**
-- **Buffer**: Create buffer zones around geometries
-- **Distance**: Calculate distances between geometries
-- **Area/Length**: Measure geometric properties
-- **Intersection/Union**: Geometric set operations
-- **Centroid/Envelope**: Geometric transformations
-
-### Advanced Spatial Analysis
-
-**`spatial_analysis`** - Enterprise spatial analysis algorithms
-```javascript
-spatial_analysis({
-  "analysis_type": "nearest_neighbor", // nearest_neighbor, spatial_join, point_in_polygon, etc.
-  "source_table": "stores",
-  "target_table": "customers",
-  "max_distance": 1000.0,             // Maximum distance for proximity operations
-  "limit": 100                        // Limit results for performance
-})
-```
-
-**Analysis Types:**
-- **Nearest Neighbor**: Find closest features
-- **Spatial Join**: Join tables based on spatial relationships
-- **Point-in-Polygon**: Determine containment relationships
-- **Distance Matrix**: Calculate all pairwise distances
-- **Cluster Analysis**: Spatial clustering with DBSCAN
-
-### Shapefile Integration
-
-**`import_shapefile`** - Import industry-standard Shapefile data
-```javascript
-import_shapefile({
-  "shapefile_path": "/path/to/data.shp",
-  "table_name": "imported_features",
-  "encoding": "UTF-8",                // Character encoding
-  "srid": 4326                        // Override SRID if needed
-})
-// Returns: Number of features imported
-```
-
-### Spatial Queries
-
-**`spatial_query`** - Execute advanced spatial SQL with optimization
-```javascript
-spatial_query({
-  "query": "SELECT name, ST_Area(geom) as area FROM parcels WHERE ST_Intersects(geom, ST_Buffer(GeomFromText('POINT(-122.4 37.8)'), 1000))",
-  "explain": true                     // Show query execution plan
-})
-```
-
-### SpatiaLite Installation
-
-**Windows:**
-```bash
-# Download from Gaia-SINS: https://www.gaia-gis.it/gaia-sins/
-# Extract mod_spatialite.dll to your system PATH
-```
-
-**Enhanced Windows Compatibility:** The SQLite MCP Server v2.6.0+ includes automatic GeomFromText preprocessing for Windows compatibility. `GeomFromText()` calls in INSERT and UPDATE statements are automatically converted to equivalent functions that work reliably on Windows:
-
-```javascript
-// These now work seamlessly on Windows (automatically converted):
-write_query({"query": "INSERT INTO table (geom) VALUES (GeomFromText('POINT(1 2)', 4326))"})
-write_query({"query": "UPDATE table SET geom = GeomFromText('POINT(10 20)', 3857) WHERE id = 1"})
-
-// Conversions applied automatically:
-// GeomFromText('POINT(x y)', srid) → MakePoint(x, y, srid)
-// GeomFromText('POINT(x y z)', srid) → MakePointZ(x, y, z, srid)  
-// GeomFromText('LINESTRING(...)', srid) → GeomFromWKB(GeomFromText('LINESTRING(...)', srid))
-```
-
-> **Windows Compatibility Solved:** SpatiaLite v2.6.0+ automatically handles GeomFromText compatibility issues on Windows through intelligent query preprocessing. All standard WKT operations now work seamlessly without manual workarounds.
-
-**macOS (Homebrew):**
-```bash
-brew install spatialite-tools
-brew install gdal
-```
-
-**Linux (Debian/Ubuntu):**
-```bash
-sudo apt-get install libsqlite3-mod-spatialite
-# or for older versions:
-sudo apt-get install spatialite-bin
-```
-
-### Example Workflows
-
-**Location-Based Business Intelligence:**
+**Load SpatiaLite and create spatial table:**
 ```javascript
 // 1. Load SpatiaLite extension
 load_spatialite()
 
-// 2. Create spatial table for store locations
+// 2. Create spatial table
 create_spatial_table({
-  "table_name": "stores",
+  "table_name": "locations",
   "geometry_type": "POINT",
-  "additional_columns": [
-    {"name": "store_name", "type": "TEXT"},
-    {"name": "revenue", "type": "REAL"}
-  ]
+  "srid": 4326
 })
 
-// 3. Create spatial index for performance
-spatial_index({"table_name": "stores", "action": "create"})
-
-// 4. Find stores within 5km of a location
+// 3. Run spatial query
 spatial_query({
-  "query": "SELECT store_name, revenue FROM stores WHERE ST_Distance(geom, GeomFromText('POINT(-122.4 37.8)')) <= 5000"
-})
-
-// 5. Calculate market coverage areas
-geometry_operations({
-  "operation": "buffer",
-  "geometry1": "POINT(-122.4 37.8)",
-  "buffer_distance": 2000
+  "query": "SELECT name FROM locations WHERE ST_Distance(geom, GeomFromText('POINT(-122.4 37.8)')) <= 1000"
 })
 ```
 
-**Spatial Analysis Pipeline:**
-```javascript
-// 1. Import geographic data
-import_shapefile({
-  "shapefile_path": "./data/census_tracts.shp",
-  "table_name": "demographics"
-})
-
-// 2. Perform spatial join analysis
-spatial_analysis({
-  "analysis_type": "spatial_join",
-  "source_table": "stores",
-  "target_table": "demographics"
-})
-
-// 3. Find optimal locations using proximity analysis
-spatial_analysis({
-  "analysis_type": "nearest_neighbor",
-  "source_table": "potential_sites",
-  "target_table": "competitors",
-  "max_distance": 3000
-})
-```
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
+**Available Tools:** `load_spatialite`, `create_spatial_table`, `spatial_index`, `spatial_query`, `geometry_operations`, `import_shapefile`, `spatial_analysis`
 
 ---
 
@@ -2029,105 +1463,90 @@ spatial_analysis({
 
 The SQLite MCP Server provides intelligent data import capabilities with automatic schema detection, type inference, and seamless conversion of CSV and JSON files into queryable SQLite tables.
 
-### Enhanced CSV Virtual Tables
+**📚 See [Real-World Use Cases](https://gist.github.com/neverinfamous/7d36fb5676c5767e5c5aad4250244887) for complete CSV/JSON import workflows, schema inference examples, and data processing pipelines.**
 
-**`create_enhanced_csv_table`** - Smart CSV import with automatic data type inference
-```javascript
-create_enhanced_csv_table({
-  "table_name": "employees",
-  "csv_file_path": "/path/to/employees.csv",
-  "delimiter": ",",                    // CSV delimiter (default: comma)
-  "has_header": true,                  // Whether CSV has header row
-  "sample_rows": 100,                  // Rows to sample for type inference
-  "null_values": ["", "NULL", "N/A"]   // Values to treat as NULL
-})
-```
+### Quick Example
 
-**`analyze_csv_schema`** - Deep CSV analysis without creating tables
+**Import CSV with automatic schema detection:**
 ```javascript
+// 1. Analyze CSV structure
 analyze_csv_schema({
-  "csv_file_path": "/path/to/data.csv",
-  "sample_rows": 1000                  // Rows to analyze for schema detection
+  "csv_file_path": "./data/sales.csv"
 })
-// Returns: file stats, column analysis, type confidence, sample values
-```
 
-### JSON Collection Virtual Tables
-
-**`create_json_collection_table`** - Import JSONL and JSON array files with flattening
-```javascript
-create_json_collection_table({
-  "table_name": "user_events",
-  "json_file_path": "/path/to/events.jsonl",
-  "format_type": "auto",               // auto, jsonl, json_array
-  "flatten_nested": true,              // Flatten nested objects with dot notation
-  "max_depth": 3,                      // Maximum nesting depth to flatten
-  "sample_records": 100                // Records to sample for schema inference
-})
-```
-
-**`analyze_json_schema`** - Comprehensive JSON structure analysis
-```javascript
-analyze_json_schema({
-  "json_file_path": "/path/to/data.jsonl",
-  "format_type": "auto",               // Auto-detect JSONL vs JSON array
-  "sample_records": 1000               // Records to analyze
-})
-// Returns: schema analysis, type distribution, nested structure mapping
-```
-
-### Smart Type Inference Engine
-
-**Automatic Data Type Detection:**
-- **INTEGER**: Detects whole numbers, IDs, counts
-- **REAL**: Identifies decimals, percentages, measurements  
-- **TEXT**: Handles strings, mixed content, complex data
-- **DATE**: Recognizes ISO dates, common date formats
-- **BOOLEAN**: Converts true/false, yes/no, 1/0 patterns
-
-**Advanced Features:**
-- **Configurable Null Handling**: Customizable null value patterns
-- **Statistical Analysis**: Type confidence based on sample data
-- **Clean Column Names**: Automatic SQL-safe column naming
-- **Error Resilience**: Graceful handling of malformed data
-- **Performance Optimized**: Configurable sampling for large files
-
-### Example Workflows
-
-**CSV Data Import:**
-```javascript
-// 1. Analyze CSV structure first
-analyze_csv_schema({"csv_file_path": "./sales_data.csv"})
-
-// 2. Create table with inferred types
+// 2. Create enhanced virtual table
 create_enhanced_csv_table({
-  "table_name": "sales",
-  "csv_file_path": "./sales_data.csv",
-  "sample_rows": 500
+  "table_name": "sales_data",
+  "csv_file_path": "./data/sales.csv",
+  "has_header": true
 })
 
-// 3. Query your data immediately
-SELECT product, SUM(amount) FROM sales GROUP BY product
-```
-
-**JSON Collection Import:**
-```javascript
-// 1. Analyze nested JSON structure
-analyze_json_schema({"json_file_path": "./user_logs.jsonl"})
-
-// 2. Create flattened table
-create_json_collection_table({
-  "table_name": "user_activity",
-  "json_file_path": "./user_logs.jsonl",
-  "flatten_nested": true,
-  "max_depth": 2
+// 3. Query the data
+read_query({
+  "query": "SELECT * FROM sales_data WHERE amount > 1000"
 })
-
-// 3. Query flattened data
-SELECT user_id, event_type, metadata_browser FROM user_activity
 ```
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
+**Available Tools:** `create_enhanced_csv_table`, `create_json_collection_table`, `analyze_csv_schema`, `analyze_json_schema`
+
+---
+
+## 🤖 Intelligent MCP Resources & Prompts
+
+The SQLite MCP Server provides intelligent meta-awareness and guided workflows through advanced MCP Resources and Prompts, transforming it from a simple database interface into a self-aware, intelligent assistant.
+
+### MCP Resources - Database Meta-Awareness
+
+MCP Resources provide dynamic "knowledge hooks" that give the AI model instant access to database metadata without requiring repeated queries.
+
+**Available Resources:**
+
+**`database://schema`** - Complete database schema with natural language descriptions
+**`database://capabilities`** - Real-time server capabilities and feature status  
+**`database://statistics`** - Performance metrics and usage analytics
+**`database://search_indexes`** - FTS5 and spatial index status with optimization suggestions
+**`database://performance`** - Query performance analysis and bottleneck identification
+**`memo://insights`** - Business insights memo (continuously updated)
+**`diagnostics://json`** - JSON capabilities diagnostic information
+
+### MCP Prompts - Guided Workflows
+
+MCP Prompts provide intelligent workflow automation, acting as "recipes" that guide complex multi-step operations.
+
+**Available Prompts:**
+
+**`semantic_query`** - Natural language to semantic search translation  
+**`summarize_table`** - Intelligent table analysis with configurable depth
+**`optimize_database`** - Step-by-step database optimization workflow
+**`setup_semantic_search`** - Complete guide for setting up semantic search
+**`hybrid_search_workflow`** - Hybrid keyword + semantic search implementation
+**`mcp-demo`** - Seed database with initial data and demonstrate capabilities
+**`json-diagnostic`** - Check SQLite JSONB capabilities and run diagnostics
+
+### Benefits of Resources & Prompts
+
+- **Reduced Hallucination**: AI always has access to current database state through resources
+- **Improved Workflows**: Complex operations are guided by proven prompt recipes  
+- **Meta-Awareness**: Server becomes self-aware of its own capabilities and limitations
+- **Consistency**: Standardized approaches to common database operations
+
+---
+
+## ✅ Best Practices for Using SQLite MCP
+
+### Standard Query Workflow
+
+1. **Explore Schema**: Use `list_tables()` and `describe_table()` to understand your data structure
+2. **Query Data**: Use `read_query()` for SELECT operations with proper parameter binding
+3. **Modify Data**: Use `write_query()` for INSERT/UPDATE/DELETE with parameter binding for security
+4. **Capture Insights**: Use `append_insight()` to document discoveries for future reference
+
+### Security Best Practices
+
+1. **Always Use Parameter Binding**: Prevent SQL injection by using parameterized queries
+2. **Validate JSON**: Use JSON validation tools before storing data
+3. **Regular Backups**: Use the backup tools to maintain data integrity
+4. **Monitor Performance**: Use PRAGMA operations to track database health
 
 ---
 
@@ -2323,8 +1742,6 @@ MCP Prompts provide intelligent workflow automation, acting as "recipes" that gu
 **Consistency**: Standardized approaches to common database operations  
 **Efficiency**: Eliminates repetitive queries for metadata and schema information
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## 🤝 Contributing
@@ -2333,15 +1750,11 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 
 Please note that this project is released with a [Code of Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to abide by its terms.
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## 🔒 Security
 
 If you discover a security vulnerability, please follow our [Security Policy](SECURITY.md) for responsible disclosure.
-
-[⬆️ Back to Table of Contents](#-table-of-contents)
 
 ---
 
@@ -2355,8 +1768,6 @@ If you discover a security vulnerability, please follow our [Security Policy](SE
 - **[GitHub Releases](https://github.com/neverinfamous/sqlite-mcp-server/releases)** - Version history
 - **[Adamic Support Blog](https://adamic.tech/)** - Project announcements and releases
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## 💬 Support
@@ -2364,12 +1775,16 @@ If you discover a security vulnerability, please follow our [Security Policy](SE
 - 📝 [Open an issue](https://github.com/neverinfamous/mcp_server_sqlite/issues) for bug reports or feature requests
 - 🌐 Visit memory-journal-mcp (https://github.com/neverinfamous/memory-journal-mcp)
 
-[⬆️ Back to Table of Contents](#-table-of-contents)
-
 ---
 
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details.
 
+## 🏷️ Attribution
+
+Based on the original SQLite MCP Server by the [Model Context Protocol team](https://github.com/modelcontextprotocol/servers) (MIT License).
+
 [⬆️ Back to Table of Contents](#-table-of-contents)
+
+---
