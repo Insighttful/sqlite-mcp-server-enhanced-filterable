@@ -3936,14 +3936,18 @@ The sample mean is {'significantly different from' if significant else 'not sign
                 if not arguments or "json_str" not in arguments:
                     raise ValueError("Missing json_str argument")
                     
-                result = db.diagnostics.validate_json(arguments["json_str"])
+                # Use isolated functions to avoid MCP framework conflicts
+                from .diagnostics_isolated import isolated_validate_json
+                result = isolated_validate_json(arguments["json_str"])
                 return [types.TextContent(type="text", text=json.dumps(result, indent=2))]
                 
             elif name == "test_jsonb_conversion":
                 if not arguments or "json_str" not in arguments:
                     raise ValueError("Missing json_str argument")
                     
-                result = db.diagnostics.test_jsonb_conversion(arguments["json_str"])
+                # Use isolated functions to avoid MCP framework conflicts  
+                from .diagnostics_isolated import isolated_test_jsonb_conversion
+                result = isolated_test_jsonb_conversion(arguments["json_str"])
                 return [types.TextContent(type="text", text=json.dumps(result, indent=2))]
 
             # Handle database administration tools
