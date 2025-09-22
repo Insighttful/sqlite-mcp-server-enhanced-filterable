@@ -53,12 +53,11 @@ def normalize_json(json_str, strict_mode=None):
     original_str = json_str
     normalization_applied = []
     
-    # 1. Replace single quotes with double quotes for keys and values
-    # This is a more comprehensive approach that handles nested structures
+    # 1. Replace single quotes with double quotes (comprehensive approach)
     original_before_quotes = json_str
     
-    # Replace all single quotes with double quotes, being careful about apostrophes
-    # First, protect escaped single quotes and apostrophes within content
+    # Replace all single quotes with double quotes
+    # This simple regex works well for most JSON-like structures
     json_str = re.sub(r"'([^']*)'", r'"\1"', json_str)
     
     if json_str != original_before_quotes:

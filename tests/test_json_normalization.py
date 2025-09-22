@@ -11,7 +11,7 @@ from unittest.mock import patch
 # Import the functions to test
 import sys
 import os
-sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 from mcp_server_sqlite.jsonb_utils import (
     normalize_json,
