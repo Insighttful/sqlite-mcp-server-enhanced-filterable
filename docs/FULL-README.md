@@ -1,10 +1,10 @@
 # SQLite MCP Server
 
-*Last Updated: September 20, 2025 4:13 PM EST*
+*Last Updated: September 22, 2025 10:23 PM EST*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v2.5.0-green)
+![Version](https://img.shields.io/badge/version-v2.6.0-green)
 [![GitHub Stars](https://img.shields.io/github/stars/neverinfamous/sqlite-mcp-server?style=social)](https://github.com/neverinfamous/sqlite-mcp-server)
 
 ---
@@ -116,9 +116,7 @@ This makes it not just a database interface, but a **workflow-aware assistant** 
 * **Guided MCP Prompts**: Intelligent workflow automation with semantic query translation, table summarization, database optimization, and hybrid search recipes
 
 **⚠️ Tool Count Consideration**
-The server exposes **69 tools** by default. MCP clients (e.g., Cursor) may warn around 80 tools and can become unstable past \~100–120. You can disable unneeded tools in client settings to slim down usage for your workflow.
-
-**Note:** Some MCP clients may display a different tool count (possibly 67) in their interface summary due to how they count diagnostic tools. The actual number of usable tools is 69.
+The server exposes **73 tools** by default. MCP clients (e.g., Cursor) may warn around 80 tools and can become unstable past \~100–120. You can disable unneeded tools in client settings to slim down usage for your workflow.
 
 ### 🔧 Available Tools, Resources & Prompts
 
@@ -273,7 +271,7 @@ This project is based on the original SQLite MCP Server from the [Model Context 
 
 ## ✅ Quick Test - Verify Everything Works
 
-**Test all 69 tools in 30 seconds:**
+**Test all 73 tools in 30 seconds:**
 
 ```bash
 # Quick smoke test
@@ -288,7 +286,7 @@ python test_runner.py --full
 
 **Expected output:**
 ```
-🚀 SQLite MCP Server Comprehensive Test Suite v2.5.0
+🚀 SQLite MCP Server Comprehensive Test Suite v2.6.0
 ================================================================
 
 🔍 Environment Detection:
@@ -296,12 +294,12 @@ python test_runner.py --full
   ✅ Python 3.12.11  
   ✅ MCP 1.14.0
 
-📊 Testing 69 Tools across 13 categories...
+📊 Testing 73 Tools across 13 categories...
 
 ✅ Core Database Operations (8/8 passed)
 ✅ JSON Operations (12/12 passed)  
 ✅ Text Processing (8/8 passed)
-🎉 SUCCESS: 63/69 tools tested successfully!
+🎉 SUCCESS: 73/73 tools tested successfully!
 ```
 
 ### 🛡️ **Security Testing - SQL Injection Protection**
@@ -423,7 +421,7 @@ Available on Docker Hub at [`writenotenow/sqlite-mcp-server`](https://hub.docker
 docker pull writenotenow/sqlite-mcp-server:latest
 
 # Pull specific version
-docker pull writenotenow/sqlite-mcp-server:v2.5.0
+docker pull writenotenow/sqlite-mcp-server:v2.6.0
 ```
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
@@ -432,7 +430,7 @@ docker pull writenotenow/sqlite-mcp-server:v2.5.0
 
 ## 📝 Advanced Text Processing
 
-The SQLite MCP Server v2.5.0 includes a comprehensive text processing toolkit with 8 specialized functions for advanced text analysis, pattern matching, and data cleaning. This brings the total server capabilities to **69 tools** for complete database and text processing operations.
+The SQLite MCP Server v2.6.0 includes a comprehensive text processing toolkit with 8 specialized functions for advanced text analysis, pattern matching, and data cleaning. This brings the total server capabilities to **73 tools** for complete database and text processing operations.
 
 ### Available Text Processing Functions
 
@@ -534,7 +532,7 @@ The SQLite MCP Server v2.5.0 includes a comprehensive text processing toolkit wi
 
 ## 📈 Statistical Analysis Library
 
-The SQLite MCP Server v2.5.0 includes a comprehensive statistical analysis library with 8 specialized functions for data analysis and business intelligence.
+The SQLite MCP Server v2.6.0 includes a comprehensive statistical analysis library with 8 specialized functions for data analysis and business intelligence.
 
 ### Available Statistical Functions
 
@@ -831,7 +829,7 @@ The server exposes dynamic resources:
   })
   ```
 
-#### 🛡️ **NEW: Parameter Binding Security (v2.5.0)**
+#### 🛡️ **NEW: Parameter Binding Security (v2.6.0)**
 
 **Enhanced Security Interface:** All query tools (`read_query`, `write_query`, `create_table`) now support optional parameter binding to prevent SQL injection attacks:
 
@@ -1673,7 +1671,7 @@ spatial_query({
 # Extract mod_spatialite.dll to your system PATH
 ```
 
-**Enhanced Windows Compatibility:** The SQLite MCP Server v2.5.0+ includes automatic GeomFromText preprocessing for Windows compatibility. `GeomFromText()` calls in INSERT and UPDATE statements are automatically converted to equivalent functions that work reliably on Windows:
+**Enhanced Windows Compatibility:** The SQLite MCP Server v2.6.0+ includes automatic GeomFromText preprocessing for Windows compatibility. `GeomFromText()` calls in INSERT and UPDATE statements are automatically converted to equivalent functions that work reliably on Windows:
 
 ```javascript
 // These now work seamlessly on Windows (automatically converted):
@@ -1686,7 +1684,7 @@ write_query({"query": "UPDATE table SET geom = GeomFromText('POINT(10 20)', 3857
 // GeomFromText('LINESTRING(...)', srid) → GeomFromWKB(GeomFromText('LINESTRING(...)', srid))
 ```
 
-> **Windows Compatibility Solved:** SpatiaLite v2.5.0+ automatically handles GeomFromText compatibility issues on Windows through intelligent query preprocessing. All standard WKT operations now work seamlessly without manual workarounds.
+> **Windows Compatibility Solved:** SpatiaLite v2.6.0+ automatically handles GeomFromText compatibility issues on Windows through intelligent query preprocessing. All standard WKT operations now work seamlessly without manual workarounds.
 
 **macOS (Homebrew):**
 ```bash
@@ -1988,7 +1986,7 @@ MCP Resources provide dynamic "knowledge hooks" that give the AI model instant a
 **`database://capabilities`** - Comprehensive server capabilities matrix
 ```javascript
 // Provides real-time information about:
-// - Available tools (69 total)
+// - Available tools (73 total)
 // - Feature support (FTS5, semantic search, virtual tables)
 // - Advanced features and limitations
 // - Server and SQLite versions
