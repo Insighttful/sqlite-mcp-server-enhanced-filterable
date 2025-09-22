@@ -176,6 +176,14 @@ def _analyze_structural_issues(error_msg: str, json_str: str):
                 'Ensure commas separate array elements and object properties'
             ])
     
+    # Check for trailing comma patterns in the JSON string itself
+    if re.search(r',\s*[}\]]', json_str):
+        suggestions.extend([
+            'Remove trailing comma before closing bracket',
+            'Trailing commas are not allowed in JSON',
+            'Check comma placement between JSON elements'
+        ])
+    
     # Analyze bracket matching
     bracket_analysis = _analyze_bracket_matching(json_str)
     if bracket_analysis['unmatched']:
