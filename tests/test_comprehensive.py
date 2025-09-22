@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Comprehensive Test Suite for SQLite MCP Server v2.3.0
+Comprehensive Test Suite for SQLite MCP Server v2.5.0
 Tests all 67 tools across 13 feature categories
 
 Usage:
@@ -85,7 +85,7 @@ class ComprehensiveTestSuite:
             }
         }[test_level]
         
-        print(f"🚀 SQLite MCP Server Comprehensive Test Suite v2.2.0")
+        print(f"🚀 SQLite MCP Server Comprehensive Test Suite v2.5.0")
         print(f"{'=' * 64}")
         print(f"Test Level: {test_level.upper()} - {self.config['description']}")
         print()
@@ -920,7 +920,7 @@ class ComprehensiveTestSuite:
 def main():
     """Main test runner"""
     parser = argparse.ArgumentParser(
-        description="Comprehensive Test Suite for SQLite MCP Server v2.3.0",
+        description="Comprehensive Test Suite for SQLite MCP Server v2.5.0",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Test Levels:
