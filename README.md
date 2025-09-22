@@ -1,14 +1,14 @@
 # SQLite MCP Server
 
-*Last Updated: September 21, 2025 11:03 PM EST*
+*Last Updated: September 22, 2025 2:04 AM EST*
 
-*Enterprise-grade SQLite with AI-native JSON auto-normalization & enhanced error diagnostics – v2.5.0*
+*Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.0*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v2.50-green)
+![Version](https://img.shields.io/badge/version-v2.6.0-green)
 
-Transform SQLite into a powerful, AI-ready database engine with **69 specialized tools** for advanced analytics, text processing, vector search, geospatial operations, and intelligent workflow automation.
+Transform SQLite into a powerful, AI-ready database engine with **73 specialized tools** for advanced analytics, JSON operations, text processing, vector search, geospatial operations, and intelligent workflow automation.
 
 ---
 
@@ -36,7 +36,7 @@ Transform SQLite into a powerful, AI-ready database engine with **69 specialized
 
 ## ✅ **Quick Test - Verify Everything Works**
 
-**Test all 69 tools in 30 seconds!**
+**Test all 73 tools in 30 seconds!**
 
 ```bash
 # Quick smoke test
@@ -51,7 +51,7 @@ python test_runner.py --full
 
 **Expected output:**
 ```
-🚀 SQLite MCP Server Comprehensive Test Suite v2.5.0
+🚀 SQLite MCP Server Comprehensive Test Suite v2.6.0
 ================================================================
 
 🔍 Environment Detection:
@@ -59,12 +59,13 @@ python test_runner.py --full
   ✅ Python 3.12.11  
   ✅ MCP 1.14.0
 
-📊 Testing 69 Tools across 13 categories...
+📊 Testing 73 Tools across 14 categories...
 
 ✅ Core Database Operations (8/8 passed)
+✅ JSON Helper Tools (6/6 passed)  
 ✅ JSON Operations (12/12 passed)  
 ✅ Text Processing (8/8 passed)
-🎉 SUCCESS: 63/69 tools tested successfully!
+🎉 SUCCESS: All 73 tools tested successfully!
 ```
 
 ### 🛡️ **Security Testing**
@@ -120,16 +121,22 @@ cd sqlite-mcp-server
 python test_runner.py --quick
 ```
 
+### **🆕 NEW in v2.6.0: Complete JSON Operations Suite**
+
+**5 Major Improvements in this release:**
+- 🎯 **JSON Helper Tools** - 6 specialized tools for simplified JSON operations with path validation and merging
+- 🤖 **JSON Auto-Normalization** - Automatically fixes Python-style JSON with configurable strict mode  
+- 🛡️ **Parameter Binding Interface** - Enhanced MCP tools with SQL injection prevention
+- 📦 **Automatic Parameter Serialization** - Direct object/array parameters, no manual JSON.stringify()
+- 🧠 **Enhanced JSON Error Diagnostics** - Intelligent error categorization with contextual guidance
+
 ### **🔥 Core Capabilities**
-- 🤖 **JSON Auto-Normalization** - Automatically fixes Python-style JSON (single quotes, True/False, None)
-- 🛡️ **Built-in Security** - SQL injection protection with automatic parameter binding
-- 🧠 **Enhanced Error Diagnostics** - Intelligent JSON error messages with contextual guidance and security warnings
 - 📊 **Statistical Analysis** - Descriptive stats, percentiles, time series analysis
 - 🔍 **Advanced Text Processing** - Regex, fuzzy matching, phonetic search, similarity
 - 🧠 **Vector/Semantic Search** - AI-native embeddings, cosine similarity, hybrid search
 - 🗺️ **SpatiaLite Geospatial** - Enterprise GIS with spatial indexing and operations
 - 🔐 **Transaction Safety** - Auto-wrapped transactions with rollback protection
-- 🎛️ **69 Specialized Tools** - Complete database administration and analytics suite
+- 🎛️ **73 Specialized Tools** - Complete database administration and analytics suite
 
 ### **🏢 Enterprise Features**
 - 📈 **Business Intelligence** - Integrated insights memo and workflow automation
@@ -196,23 +203,45 @@ docker run -i --rm \
   --db-path /workspace/dev.db
 ```
 
-### **🤖 JSON Auto-Normalization - Just Works!**
+### **🎯 JSON Helper Tools - Simplified JSON Operations**
 
-**NEW in v2.5.0:** Write JSON naturally - the server automatically fixes common formatting issues:
+**NEW in v2.6.0:** Six powerful JSON helper tools that make complex JSON operations simple:
 
 ```javascript
-// ✅ These all work automatically (auto-normalized):
-write_query({
-  "query": "INSERT INTO products (data) VALUES (?)",
-  "params": [{'name': 'Product', 'active': True, 'price': None, 'tags': ['new', 'sale',]}]
+// ✅ Insert JSON with auto-normalization
+json_insert({
+  "table": "products",
+  "column": "metadata", 
+  "data": {'name': 'Product', 'active': True, 'price': None}
 })
 
-// ✅ Python-style JSON automatically becomes valid JSON:
-// {'name': 'Product', 'active': True, 'price': None} 
-// → {"name": "Product", "active": true, "price": null}
+// ✅ Update JSON by path
+json_update({
+  "table": "products",
+  "column": "metadata",
+  "path": "$.price",
+  "value": 29.99,
+  "where_clause": "id = 1"
+})
+
+// ✅ Query JSON with complex filtering
+json_query({
+  "table": "products",
+  "column": "metadata",
+  "filter_paths": {"$.category": "electronics"},
+  "select_paths": ["$.name", "$.price"]
+})
 ```
 
-**Auto-fixes:**
+**JSON Helper Tools:**
+- 🎯 **json_insert** - Insert JSON data with auto-normalization
+- 🔄 **json_update** - Update JSON by path with creation support  
+- 🔍 **json_select** - Extract JSON data with multiple output formats
+- 🔎 **json_query** - Complex JSON filtering and aggregation
+- ✅ **json_validate_path** - Validate JSON paths with security checks
+- 🔗 **json_merge** - Merge JSON objects with conflict resolution
+
+**Auto-normalization still works:**
 - 🔧 Single quotes → Double quotes  
 - 🔧 Python `True`/`False` → JSON `true`/`false`
 - 🔧 Python `None` → JSON `null`
@@ -221,7 +250,7 @@ write_query({
 
 ### **🧠 Enhanced JSON Error Diagnostics**
 
-**NEW in v2.5.0:** When JSON validation fails, get intelligent, contextual error messages with specific guidance:
+**Enhanced in v2.6.0:** When JSON validation fails, get intelligent, contextual error messages with specific guidance:
 
 ```javascript
 // ❌ Invalid JSON input:
@@ -250,53 +279,59 @@ validate_json('{key_without_quotes: "value"}')
 - 📝 **Encoding Problems** - Character encoding and escape sequence guidance
 - 🎯 **Context-Aware Tips** - Line/column position with targeted recommendations
 
-### **🛡️ Enhanced Parameter Binding**
+### **🛡️ Enhanced Parameter Binding + Auto-Serialization**
 
-**Built-in SQL injection protection with automatic JSON serialization:**
+**NEW in v2.6.0:** Built-in SQL injection protection with automatic JSON serialization:
 
 ```javascript
-// ✅ SECURE: Use parameter binding (recommended)
+// ✅ SECURE: Parameter binding prevents injection
 read_query({
   "query": "SELECT * FROM users WHERE name = ? AND age > ?",
   "params": ["John", 25]
 })
 
-// ✅ SECURE: Write operations with parameters
+// ✅ NEW: Direct object/array parameters (auto-serialized)
 write_query({
-  "query": "INSERT INTO users (name, email) VALUES (?, ?)",
-  "params": ["Alice", "alice@example.com"]
+  "query": "INSERT INTO products (metadata, tags) VALUES (?, ?)",
+  "params": [
+    {"name": "Product", "price": 29.99, "active": true},  // Auto-serialized to JSON
+    ["electronics", "featured", "new"]                    // Auto-serialized to JSON
+  ]
 })
 
-// ✅ NEW: Direct object/array parameters (auto-serialized to JSON)
+// ✅ SIMPLIFIED: No more manual JSON.stringify()
+// Before v2.6.0:
 write_query({
-  "query": "INSERT INTO table (json_data, tags) VALUES (?, ?)",
-  "params": [{"key": "value", "nested": {"data": "example"}}, ["tag1", "tag2", "tag3"]]
+  "query": "INSERT INTO table (data) VALUES (?)",
+  "params": [JSON.stringify({"key": "value"})]  // Manual serialization required
 })
 
-// ⚠️ AVOID: Direct string embedding (vulnerable to injection)
-read_query({
-  "query": "SELECT * FROM users WHERE name = 'John'"
+// After v2.6.0:
+write_query({
+  "query": "INSERT INTO table (data) VALUES (?)",
+  "params": [{"key": "value"}]  // Automatic serialization!
 })
 ```
 
-**Benefits:**
-- 🛡️ **Prevents SQL injection** - Malicious input treated as literal data
-- 🔄 **Backward compatible** - Existing queries still work unchanged
-- ⚡ **Better performance** - Query plan caching and optimization
-- 🎯 **Automatic JSON handling** - Dict/list objects auto-serialized to JSON
-- 📝 **Cleaner API** - No manual JSON.stringify() required
+**v2.6.0 Benefits:**
+- 🛡️ **SQL Injection Prevention** - Parameter binding treats malicious input as literal data
+- 📦 **Auto-Serialization** - Objects and arrays automatically converted to JSON strings  
+- 🔄 **Backward Compatible** - Existing queries continue to work unchanged
+- ⚡ **Better Performance** - Query plan caching and parameter optimization
+- 📝 **Cleaner API** - No manual JSON.stringify() or parameter preparation needed
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
 ## 📊 **Tool Categories**
 
-The SQLite MCP Server provides **69 specialized tools** across **13 categories**:
+The SQLite MCP Server provides **73 specialized tools** across **14 categories**:
 
-> 💡 **Want the complete tool list?** See the [**detailed tool reference**](./docs/FULL-README.md#-available-tools-resources--prompts) with descriptions for all 69 tools, 7 resources, and 7 prompts.
+> 💡 **Want the complete tool list?** See the [**detailed tool reference**](./docs/FULL-README.md#-available-tools-resources--prompts) with descriptions for all 73 tools, 7 resources, and 7 prompts.
 
 | Category | Tool Count | Description |
 |----------|------------|-------------|
 | **[Core Database](./docs/FULL-README.md#core-database-tools-15-tools)** | 15 | CRUD operations, schema management, transactions |
+| **[JSON Helper Tools](./docs/FULL-README.md#json-helper-tools-6-tools)** | 6 | Simplified JSON operations, path validation, merging |
 | **[Text Processing](./docs/FULL-README.md#text-processing--advanced-search-9-tools)** | 9 | Regex, fuzzy matching, phonetic search, similarity |
 | **[Statistical Analysis](./docs/FULL-README.md#statistical-analysis-8-tools)** | 8 | Descriptive stats, percentiles, time series |
 | **[Virtual Tables](./docs/FULL-README.md#virtual-table-management-8-tools)** | 8 | CSV, R-Tree, series generation |
@@ -318,7 +353,7 @@ The SQLite MCP Server provides **69 specialized tools** across **13 categories**
 ✅ **AI-Friendly** - JSON auto-normalization and intelligent error messages reduce debugging time  
 ✅ **Just Works** - Built-in security and parameter binding with zero configuration  
 ✅ **Smart Diagnostics** - Enhanced error context provides actionable guidance when issues occur
-✅ **Instantly Testable** - Validate all 69 tools in 30 seconds  
+✅ **Instantly Testable** - Validate all 73 tools in 30 seconds  
 ✅ **Production Ready** - Enterprise-grade testing and validation  
 ✅ **Comprehensive** - Everything you need in one package  
 ✅ **Docker Ready** - Containerized for easy deployment  
@@ -331,7 +366,7 @@ The SQLite MCP Server provides **69 specialized tools** across **13 categories**
 **[→ Full Documentation & Examples](./docs/FULL-README.md)**
 
 Comprehensive documentation including:
-- **Detailed tool reference** - All 69 tools with examples
+- **Detailed tool reference** - All 73 tools with examples
 - **Advanced configuration** - Performance tuning and optimization
 - **Integration guides** - MCP clients, Docker, CI/CD
 - **Feature deep-dives** - Text processing, vector search, geospatial
@@ -366,7 +401,7 @@ Comprehensive documentation including:
 
 ## 📈 **Project Stats**
 
-- **69 Tools** across 13 categories
+- **73 Tools** across 14 categories
 - **2,000+ lines** of comprehensive documentation  
 - **Multi-platform** support (Windows, Linux, macOS)
 - **Docker images** for amd64 and arm64

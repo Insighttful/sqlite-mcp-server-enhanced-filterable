@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Test Runner for SQLite MCP Server v2.2.0
+Standalone Test Runner for SQLite MCP Server v2.6.0
 
 This script provides easy access to run comprehensive tests without 
 requiring pytest or complex setup. It can be run directly or included
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # Version information
-VERSION = "2.3.0"
+VERSION = "2.6.0"
 TEST_SCRIPT = "tests/test_comprehensive.py"
 
 def check_python_version():

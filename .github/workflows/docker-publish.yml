@@ -111,7 +111,7 @@ jobs:
         tags: |
           # Always create latest tag for main branch pushes
           type=raw,value=latest,enable={{is_default_branch}}
-          # Create version tags (v2.5.0) when pushing git tags - preserve v prefix
+          # Create version tags (v2.6.0) when pushing git tags - preserve v prefix
           type=semver,pattern={{raw}}
           # Create version tags from pyproject.toml on main branch pushes
           type=raw,value=v${{ steps.version.outputs.version }},enable={{is_default_branch}}
