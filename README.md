@@ -10,6 +10,8 @@
 
 Transform SQLite into a powerful, AI-ready database engine with **73 specialized tools** for advanced analytics, JSON operations, text processing, vector search, geospatial operations, and intelligent workflow automation.
 
+<!-- mcp-name: io.github.neverinfamous/sqlite-mcp-server -->
+
 ---
 
 ## 📋 Table of Contents

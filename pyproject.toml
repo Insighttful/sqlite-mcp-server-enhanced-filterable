@@ -1,5 +1,5 @@
 [project]
-name = "mcp-server-sqlite"
+name = "sqlite-mcp-server-enhanced"
 version = "2.6.0"
 description = "A SQLite MCP server with JSONB support, database administration tools, and advanced database operations"
 readme = "README.md"

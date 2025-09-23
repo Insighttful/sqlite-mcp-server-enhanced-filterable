@@ -24,6 +24,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM python:3.13-slim
 
+# Add MCP registry label for package validation
+LABEL io.modelcontextprotocol.server.name="io.github.neverinfamous/sqlite-mcp-server"
+
 # Create app user
 RUN groupadd --gid 1000 app && useradd --uid 1000 --gid app --shell /bin/bash --create-home app
 
