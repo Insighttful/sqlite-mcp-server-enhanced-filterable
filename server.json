@@ -11,15 +11,6 @@
       "transport": {
         "type": "stdio"
       }
-    },
-    {
-      "registryType": "oci",
-      "registryBaseUrl": "https://docker.io",
-      "identifier": "writenotenow/sqlite-mcp-server",
-      "version": "v2.6.0",
-      "transport": {
-        "type": "stdio"
-      }
     }
   ],
   "keywords": [
