@@ -38,7 +38,8 @@ jobs:
         env:
           UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
         run: |
-          uv publish
+          # Try to publish, but don't fail if version already exists
+          uv publish || echo "PyPI publish failed (possibly version already exists) - continuing with Docker and MCP Registry"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
