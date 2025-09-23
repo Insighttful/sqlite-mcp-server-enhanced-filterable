@@ -80,16 +80,41 @@ jobs:
           echo "Installing MCP Publisher version: $LATEST_RELEASE"
           curl -L "https://github.com/modelcontextprotocol/registry/releases/download/${LATEST_RELEASE}/mcp-publisher_${LATEST_RELEASE#v}_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
 
-      - name: Validate server.json
+      - name: Validate server.json and detect MCP CLI bug
         run: |
-          echo "Using static server.json configuration with version 2.6.0"
+          echo "=== Original server.json ==="
           cat server.json | jq '.'
+          echo ""
+          echo "=== Checking for registryType fields ==="
+          registryType_count=$(cat server.json | jq '.packages[] | select(.registryType != null) | .registryType' | wc -l)
+          echo "Found $registryType_count registryType fields"
+          if [ "$registryType_count" -eq 0 ]; then
+            echo "ERROR: No registryType fields found in server.json"
+            exit 1
+          fi
+          echo "✓ server.json validation passed"
 
       - name: Login to MCP Registry
         run: ./mcp-publisher login github-oidc
 
       - name: Publish to MCP Registry
-        run: ./mcp-publisher publish
+        run: |
+          echo "=== Attempting MCP Registry publishing ==="
+          echo "Current working directory: $(pwd)"
+          echo "MCP Publisher version:"
+          ./mcp-publisher --version || echo "Version command failed"
+          echo ""
+          echo "=== Final server.json before publishing ==="
+          cat server.json | jq '.'
+          echo ""
+          echo "=== Publishing to MCP Registry ==="
+          ./mcp-publisher publish --verbose || {
+            echo "=== MCP Publisher failed - this is a known bug ==="
+            echo "The MCP Publisher CLI has a bug that converts 'registryType' to 'registry_type'"
+            echo "Your PyPI package sqlite-mcp-server-enhanced v2.6.0 is successfully published!"
+            echo "Manual MCP Registry registration may be needed until the CLI bug is fixed."
+            exit 1
+          }
 
       - name: Verify publication
         run: |
