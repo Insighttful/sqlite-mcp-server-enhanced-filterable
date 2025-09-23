@@ -38,8 +38,8 @@ Documentation = "https://github.com/neverinfamous/mcp_server_sqlite#readme"
 requires = ["hatchling>=1.27.0"]
 build-backend = "hatchling.build"
 
-[tool.uv]
-dev-dependencies = [
+[dependency-groups]
+dev = [
     "pyright>=1.1.405",
     "pytest>=8.0.0",
     "pytest-cov>=4.0.0",
