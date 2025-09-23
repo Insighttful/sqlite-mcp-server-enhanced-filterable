@@ -86,8 +86,10 @@ jobs:
             VERSION="2.6.0"
             DOCKER_VERSION="v2.6.0"
           fi
-          jq --arg v "$VERSION" '.version = $v | .packages[] | select(.registryType == "pypi") | .version = $v' server.json > tmp && mv tmp server.json
-          jq --arg v "$DOCKER_VERSION" '.packages[] | select(.registryType == "oci") | .version = $v' server.json > tmp && mv tmp server.json
+          # Update main version and PyPI package version
+          jq --arg v "$VERSION" '.version = $v | (.packages[] | select(.registryType == "pypi") | .version) = $v' server.json > tmp && mv tmp server.json
+          # Update Docker package version
+          jq --arg v "$DOCKER_VERSION" '(.packages[] | select(.registryType == "oci") | .version) = $v' server.json > tmp && mv tmp server.json
 
       - name: Login to MCP Registry
         run: ./mcp-publisher login github-oidc
