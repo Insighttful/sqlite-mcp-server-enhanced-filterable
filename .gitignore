@@ -355,3 +355,7 @@ Thumbs.db
 ../docs/
 .cursor/rules/desktop-commander.mdc
 .venv-linux/
+
+# MCP Registry tokens (sensitive)
+.mcpregistry_github_token
+.mcpregistry_registry_token
