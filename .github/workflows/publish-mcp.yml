@@ -49,9 +49,14 @@ jobs:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Extract version from tag
+      - name: Extract version from tag or use default
         id: version
-        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+        run: |
+          if [[ $GITHUB_REF == refs/tags/* ]]; then
+            echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          else
+            echo "VERSION=v2.6.0" >> $GITHUB_OUTPUT
+          fi
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
@@ -64,6 +69,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          labels: |
+            io.modelcontextprotocol.server.name=io.github.neverinfamous/sqlite-mcp-server
 
       - name: Install MCP Publisher
         run: |
@@ -71,10 +78,15 @@ jobs:
 
       - name: Update server.json version
         run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
-          jq --arg v "$VERSION" '.version = $v | .packages[].version = $v' server.json > tmp && mv tmp server.json
-          # Update Docker tag version
-          jq --arg v "${GITHUB_REF#refs/tags/}" '.packages[] | select(.registryType == "oci") | .version = $v' server.json > tmp && mv tmp server.json
+          if [[ $GITHUB_REF == refs/tags/* ]]; then
+            VERSION=${GITHUB_REF#refs/tags/v}
+            DOCKER_VERSION=${GITHUB_REF#refs/tags/}
+          else
+            VERSION="2.6.0"
+            DOCKER_VERSION="v2.6.0"
+          fi
+          jq --arg v "$VERSION" '.version = $v | .packages[] | select(.registryType == "pypi") | .version = $v' server.json > tmp && mv tmp server.json
+          jq --arg v "$DOCKER_VERSION" '.packages[] | select(.registryType == "oci") | .version = $v' server.json > tmp && mv tmp server.json
 
       - name: Login to MCP Registry
         run: ./mcp-publisher login github-oidc
