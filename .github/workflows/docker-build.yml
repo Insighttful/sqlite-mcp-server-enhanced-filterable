@@ -167,9 +167,9 @@ jobs:
           exit 1
         fi
         
-        # Test that the server binary exists and is executable
-        echo "Testing server binary..."
-        if docker run --rm $FIRST_TAG python -c "import sys; print('✅ Python environment working')"; then
+        # Test that the Python environment is working by overriding entrypoint
+        echo "Testing Python environment..."
+        if docker run --rm --entrypoint python $FIRST_TAG -c "import sys; print('✅ Python environment working')"; then
           echo "✅ ${{ matrix.variant.name }} image: Python environment functional"
         else
           echo "❌ Python environment test failed"
