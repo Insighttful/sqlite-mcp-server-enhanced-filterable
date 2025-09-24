@@ -365,7 +365,7 @@ The SQLite MCP Server provides **73 specialized tools** across **14 categories**
 
 ## 📚 **Complete Documentation**
 
-**[→ Full Documentation & Examples](./docs/FULL-README.md)**
+**[→ Wiki: Comprehensive Documentation & Examples](https://github.com/neverinfamous/sqlite-mcp-server/wiki)**
 
 Comprehensive documentation including:
 - **Detailed tool reference** - All 73 tools with examples
