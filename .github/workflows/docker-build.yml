@@ -140,8 +140,8 @@ jobs:
         labels: ${{ steps.meta.outputs.labels }}
         cache-from: type=gha
         cache-to: type=gha,mode=max
-        # Enable attestations for supply chain security
-        provenance: true
+        # Enable attestations for supply chain security (v6 handles multi-arch better)
+        provenance: mode=max
         sbom: true
 
     - name: Test Docker image functionality
@@ -171,12 +171,3 @@ jobs:
         
         echo "✅ Image tests passed"
 
-    # Generate GitHub attestations for supply chain security
-    - name: Generate artifact attestation
-      if: github.event_name != 'pull_request'
-      uses: actions/attest-build-provenance@v1
-      with:
-        subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-        subject-digest: ${{ steps.build.outputs.digest }}
-        push-to-registry: true
-      continue-on-error: true  # Don't fail build if attestation fails
