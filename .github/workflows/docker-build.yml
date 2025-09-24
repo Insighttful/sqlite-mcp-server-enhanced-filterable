@@ -148,7 +148,6 @@ jobs:
         cache-from: type=gha
         cache-to: type=gha,mode=max
         # Enable attestations for supply chain security
-        attestations: true
         provenance: true
         sbom: true
 
