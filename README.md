@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-*Last Updated: September 22, 2025 2:04 AM EST*
+*Last Updated: September 24, 2025 12:45 AM EST*
 
 *Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.0*
 
@@ -109,8 +109,11 @@ For enhanced security and reproducible builds, use SHA-pinned images:
 # Find available SHA tags at: https://hub.docker.com/r/writenotenow/sqlite-mcp-server/tags
 # Look for tags starting with "master-" or "sha256-" for cryptographically verified builds
 
-# Example: Pull a specific SHA-pinned build
+# Option 1: Human-readable timestamped builds (recommended)
 docker pull writenotenow/sqlite-mcp-server:master-YYYYMMDD-HHMMSS-<commit>
+
+# Option 2: Multi-arch manifest digest (maximum security)
+docker pull writenotenow/sqlite-mcp-server@sha256:<manifest-digest>
 
 # Example: Run with cryptographically verified image
 docker run -i --rm \
@@ -121,8 +124,13 @@ docker run -i --rm \
 
 **How to Find SHA Tags:**
 1. Visit [Docker Hub Tags](https://hub.docker.com/r/writenotenow/sqlite-mcp-server/tags)
-2. Look for tags starting with `master-` (timestamped builds) or `sha256-` (content-addressed)
-3. Copy the exact tag name for reproducible builds
+2. **For convenience**: Use `master-YYYYMMDD-HHMMSS-<commit>` tags (human-readable, multi-arch)
+3. **For maximum security**: Use `sha256-<hash>` tags (manifest digests, immutable)
+
+**Understanding SHA Tags:**
+- 🏷️ **`master-YYYYMMDD-HHMMSS-<commit>`** - Human-readable, timestamped, multi-arch safe
+- 🔒 **`sha256-<manifest-digest>`** - Multi-arch manifest digest (works on all architectures)
+- ⚠️ **Architecture-specific digests** - Only for debugging specific architectures
 
 **Security Features:**
 - ✅ **Build Provenance** - Cryptographic proof of build process
