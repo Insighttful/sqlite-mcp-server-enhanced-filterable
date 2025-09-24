@@ -12,6 +12,7 @@ jobs:
       id-token: write  # Required for OIDC authentication
       contents: read
       packages: write  # For Docker publishing
+      attestations: write  # For generating attestations
 
     steps:
       - name: Checkout code
@@ -60,7 +61,8 @@ jobs:
           fi
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        id: build
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
@@ -72,6 +74,10 @@ jobs:
           cache-to: type=gha,mode=max
           labels: |
             io.modelcontextprotocol.server.name=io.github.neverinfamous/sqlite-mcp-server
+          # Enable attestations for supply chain security
+          attestations: true
+          provenance: true
+          sbom: true
 
       - name: Install MCP Publisher
         run: |
@@ -115,6 +121,14 @@ jobs:
             echo "Manual MCP Registry registration may be needed until the CLI bug is fixed."
             exit 1
           }
+
+      # Generate GitHub attestations for supply chain security
+      - name: Generate artifact attestation
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-name: writenotenow/sqlite-mcp-server
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
 
       - name: Verify publication
         run: |
