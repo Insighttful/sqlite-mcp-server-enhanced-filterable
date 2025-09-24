@@ -18,6 +18,13 @@ from typing import Any, Dict, List, Optional, Union
 from .sqlite_version import check_sqlite_version
 from .jsonb_utils import convert_to_jsonb, convert_from_jsonb, normalize_json, validate_json
 from .db_integration import DatabaseIntegration
+from .prompt_handlers import (
+    handle_semantic_query_prompt,
+    handle_summarize_table_prompt,
+    handle_optimize_database_prompt,
+    handle_setup_semantic_search_prompt,
+    handle_hybrid_search_workflow_prompt
+)
 from .error_handler import SqliteErrorHandler
 from .json_logger import JsonLogger
 from .schema_updater import SchemaUpdater
@@ -1821,6 +1828,16 @@ async def main(db_path: str = "sqlite_mcp.db"):
                     )
                 ],
             )
+        elif name == "semantic_query":
+            return handle_semantic_query_prompt(arguments)
+        elif name == "summarize_table":
+            return handle_summarize_table_prompt(arguments)
+        elif name == "optimize_database":
+            return handle_optimize_database_prompt(arguments)
+        elif name == "setup_semantic_search":
+            return handle_setup_semantic_search_prompt(arguments)
+        elif name == "hybrid_search_workflow":
+            return handle_hybrid_search_workflow_prompt(arguments)
         else:
             logger.error(f"Unknown prompt: {name}")
             raise ValueError(f"Unknown prompt: {name}")
