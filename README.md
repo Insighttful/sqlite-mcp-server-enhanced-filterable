@@ -106,15 +106,23 @@ docker run -i --rm \
 For enhanced security and reproducible builds, use SHA-pinned images:
 
 ```bash
-# Latest verified build with supply chain attestations
-docker pull writenotenow/sqlite-mcp-server@sha256:c65aac63ec8158a1bfdef29551a6f38e7d4b922aaae8e423609841326549bc88
+# Find available SHA tags at: https://hub.docker.com/r/writenotenow/sqlite-mcp-server/tags
+# Look for tags starting with "master-" or "sha256-" for cryptographically verified builds
 
-# Run with cryptographically verified image
+# Example: Pull a specific SHA-pinned build
+docker pull writenotenow/sqlite-mcp-server:master-YYYYMMDD-HHMMSS-<commit>
+
+# Example: Run with cryptographically verified image
 docker run -i --rm \
   -v $(pwd):/workspace \
-  writenotenow/sqlite-mcp-server@sha256:c65aac63ec8158a1bfdef29551a6f38e7d4b922aaae8e423609841326549bc88 \
+  writenotenow/sqlite-mcp-server:master-YYYYMMDD-HHMMSS-<commit> \
   --db-path /workspace/database.db
 ```
+
+**How to Find SHA Tags:**
+1. Visit [Docker Hub Tags](https://hub.docker.com/r/writenotenow/sqlite-mcp-server/tags)
+2. Look for tags starting with `master-` (timestamped builds) or `sha256-` (content-addressed)
+3. Copy the exact tag name for reproducible builds
 
 **Security Features:**
 - ✅ **Build Provenance** - Cryptographic proof of build process
