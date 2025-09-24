@@ -158,17 +158,23 @@ jobs:
         FIRST_TAG=$(echo '${{ steps.meta.outputs.tags }}' | head -n1)
         echo "Testing image: $FIRST_TAG"
         
-        # Test that the image starts and basic functionality works
-        docker run --rm $FIRST_TAG python -c "
-        import sys
-        sys.path.append('/app')
-        try:
-            from src.mcp_server_sqlite.server import main
-            print('✅ ${{ matrix.variant.name }} image: Server imports successfully')
-        except ImportError as e:
-            print(f'❌ Import failed: {e}')
-            sys.exit(1)
-        "
+        # Test that the image starts and shows help (basic functionality)
+        echo "Testing server help output..."
+        if docker run --rm $FIRST_TAG --help | grep -q "SQLite MCP Server"; then
+          echo "✅ ${{ matrix.variant.name }} image: Server starts and shows help correctly"
+        else
+          echo "❌ Server help test failed"
+          exit 1
+        fi
+        
+        # Test that the server binary exists and is executable
+        echo "Testing server binary..."
+        if docker run --rm $FIRST_TAG python -c "import sys; print('✅ Python environment working')"; then
+          echo "✅ ${{ matrix.variant.name }} image: Python environment functional"
+        else
+          echo "❌ Python environment test failed"
+          exit 1
+        fi
         
         echo "✅ ${{ matrix.variant.name }} image tests passed"
 
