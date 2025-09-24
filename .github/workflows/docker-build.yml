@@ -148,7 +148,7 @@ jobs:
         cache-from: type=gha
         cache-to: type=gha,mode=max
         # Enable attestations for supply chain security
-        provenance: true
+        provenance: mode=max
         sbom: true
 
     - name: Test Docker image functionality
@@ -186,3 +186,4 @@ jobs:
         subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
         subject-digest: ${{ steps.build.outputs.digest }}
         push-to-registry: true
+      continue-on-error: true  # Don't fail build if attestation fails
