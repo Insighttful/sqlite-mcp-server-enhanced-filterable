@@ -102,6 +102,26 @@ docker run -i --rm \
   --db-path /workspace/database.db
 ```
 
+#### 🛡️ **Supply Chain Security**
+For enhanced security and reproducible builds, use SHA-pinned images:
+
+```bash
+# Latest verified build with supply chain attestations
+docker pull writenotenow/sqlite-mcp-server@sha256:c65aac63ec8158a1bfdef29551a6f38e7d4b922aaae8e423609841326549bc88
+
+# Run with cryptographically verified image
+docker run -i --rm \
+  -v $(pwd):/workspace \
+  writenotenow/sqlite-mcp-server@sha256:c65aac63ec8158a1bfdef29551a6f38e7d4b922aaae8e423609841326549bc88 \
+  --db-path /workspace/database.db
+```
+
+**Security Features:**
+- ✅ **Build Provenance** - Cryptographic proof of build process
+- ✅ **SBOM Available** - Complete software bill of materials  
+- ✅ **Supply Chain Attestations** - Verifiable build integrity
+- ✅ **Reproducible Builds** - Exact image verification for compliance
+
 ### **Option 2: Python Installation**
 ```bash
 # Install from PyPI
