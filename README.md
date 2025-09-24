@@ -105,7 +105,7 @@ docker run -i --rm \
 ### **Option 2: Python Installation**
 ```bash
 # Install from PyPI
-pip install mcp-server-sqlite
+pip install sqlite-mcp-server-enhanced
 
 # Or install from source
 git clone https://github.com/neverinfamous/sqlite-mcp-server.git
@@ -395,7 +395,7 @@ Comprehensive documentation including:
 |--------|---------|
 | **Test Everything** | `python test_runner.py --standard` |
 | **Docker Quick Start** | `docker run -i --rm -v $(pwd):/workspace writenotenow/sqlite-mcp-server:latest` |
-| **Install from PyPI** | `pip install mcp-server-sqlite` |
+| **Install from PyPI** | `pip install sqlite-mcp-server-enhanced` |
 | **View Full Docs** | [docs/FULL-README.md](./docs/FULL-README.md) |
 | **Report Issues** | [GitHub Issues](https://github.com/neverinfamous/sqlite-mcp-server/issues) |
 
