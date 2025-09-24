@@ -79,7 +79,7 @@ jobs:
         flavor: |
           latest=auto
         tags: |
-          # Always create latest tag for master branch pushes
+          # Always create latest tag for master branch pushes with attestations
           type=raw,value=latest,enable={{is_default_branch}}
           # Create version tags (v1.0.0) when pushing git tags
           type=semver,pattern={{version}}
