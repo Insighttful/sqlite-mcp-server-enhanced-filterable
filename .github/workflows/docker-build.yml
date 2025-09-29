@@ -182,4 +182,19 @@ jobs:
         subject-digest: ${{ steps.build.outputs.digest }}
         push-to-registry: true
 
-    # Explicit attestation removed - Docker build already has provenance: mode=max and sbom: true
+    # Generate GitHub attestations for supply chain security
+    - name: Generate artifact attestation for latest
+      if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+      uses: actions/attest-build-provenance@v3
+      with:
+        subject-name: writenotenow/sqlite-mcp-server:latest
+        subject-digest: ${{ steps.build.outputs.digest }}
+        push-to-registry: true
+
+    - name: Generate artifact attestation for version tag
+      if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
+      uses: actions/attest-build-provenance@v3
+      with:
+        subject-name: writenotenow/sqlite-mcp-server:v2.6.0
+        subject-digest: ${{ steps.build.outputs.digest }}
+        push-to-registry: true
