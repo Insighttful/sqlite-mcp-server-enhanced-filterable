@@ -77,10 +77,8 @@ jobs:
           type=raw,value=latest,enable={{is_default_branch}}
           # Create version tags (v2.6.0) when pushing git tags - keep the v prefix
           type=semver,pattern=v{{version}}
-          # Create SHA tags for master branch pushes
-          type=sha,prefix=master-{{date 'YYYYMMDD-HHmmss'}}-,enable={{is_default_branch}}
-          # Create SHA tags for tag pushes
-          type=sha,prefix=tag-{{date 'YYYYMMDD-HHmmss'}}-,enable={{is_tag}}
+          # Create SHA tags for all pushes (both master and tags)
+          type=sha,prefix={{date 'YYYYMMDD-HHmmss'}}-
 
     # Build locally first for security scanning (AMD64 only)
     - name: Build Docker image for scanning
