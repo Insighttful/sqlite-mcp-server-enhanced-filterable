@@ -173,28 +173,7 @@ jobs:
         echo "✅ Image tests passed"
 
 
-    # Generate GitHub attestations for supply chain security
-    - name: Generate artifact attestation for latest
-      if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-      uses: actions/attest-build-provenance@v3
-      with:
-        subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-        subject-digest: ${{ steps.build.outputs.digest }}
-        push-to-registry: true
 
-    # Generate GitHub attestations for supply chain security
-    - name: Generate artifact attestation for latest
-      if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-      uses: actions/attest-build-provenance@v3
-      with:
-        subject-name: writenotenow/sqlite-mcp-server:latest
-        subject-digest: ${{ steps.build.outputs.digest }}
-        push-to-registry: false
-
-    - name: Generate artifact attestation for version tag
-      if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
-      uses: actions/attest-build-provenance@v3
-      with:
-        subject-name: writenotenow/sqlite-mcp-server:${{ github.ref_name }}
-        subject-digest: ${{ steps.build.outputs.digest }}
-        push-to-registry: false
+    # Attestations are handled automatically by Docker build with:
+    # provenance: mode=max and sbom: true (lines 145-146)
+    # This should provide attestations for ALL tags including latest and version tags
