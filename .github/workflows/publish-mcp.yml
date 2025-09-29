@@ -82,10 +82,17 @@ jobs:
       # MCP Registry steps removed - registration was completed manually
 
       # Generate GitHub attestations for supply chain security
-      - name: Generate artifact attestation
+      - name: Generate artifact attestation for latest
         uses: actions/attest-build-provenance@v3
         with:
-          subject-name: docker.io/writenotenow/sqlite-mcp-server
+          subject-name: docker.io/writenotenow/sqlite-mcp-server:latest
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+
+      - name: Generate artifact attestation for version tag
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-name: docker.io/writenotenow/sqlite-mcp-server:${{ steps.version.outputs.VERSION }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 
