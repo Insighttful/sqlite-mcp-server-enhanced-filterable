@@ -75,7 +75,7 @@ jobs:
           labels: |
             io.modelcontextprotocol.server.name=io.github.neverinfamous/sqlite-mcp-server
           # Enable attestations for supply chain security
-          # attestations: true  # Temporarily disabled - may be causing MCP registry issues
+          attestations: true
           provenance: true
           sbom: true
 
