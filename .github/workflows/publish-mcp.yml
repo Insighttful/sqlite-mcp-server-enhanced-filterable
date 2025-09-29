@@ -101,9 +101,11 @@ jobs:
           echo "✓ server.json validation passed"
 
       - name: Login to MCP Registry
+        if: false  # DISABLED: Already registered with MCP Registry
         run: ./mcp-publisher login github-oidc
 
       - name: Publish to MCP Registry
+        if: false  # DISABLED: Already registered with MCP Registry
         run: |
           echo "=== Attempting MCP Registry publishing ==="
           echo "Current working directory: $(pwd)"
@@ -131,6 +133,7 @@ jobs:
           push-to-registry: true
 
       - name: Verify publication
+        if: false  # DISABLED: Already registered with MCP Registry
         run: |
           sleep 30  # Wait for registry to update
           curl "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.neverinfamous/sqlite-mcp-server" | jq .
