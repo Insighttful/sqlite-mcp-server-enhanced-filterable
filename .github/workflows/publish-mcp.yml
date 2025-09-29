@@ -87,6 +87,6 @@ jobs:
         with:
           subject-name: docker.io/writenotenow/sqlite-mcp-server
           subject-digest: ${{ steps.build.outputs.digest }}
-          push-to-registry: false
+          push-to-registry: true
 
       # MCP Registry verification removed - registration was completed manually
