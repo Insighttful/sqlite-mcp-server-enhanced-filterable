@@ -79,50 +79,7 @@ jobs:
           provenance: true
           sbom: true
 
-      - name: Install MCP Publisher
-        run: |
-          # Try to get the latest release
-          LATEST_RELEASE=$(curl -s https://api.github.com/repos/modelcontextprotocol/registry/releases/latest | jq -r .tag_name)
-          echo "Installing MCP Publisher version: $LATEST_RELEASE"
-          curl -L "https://github.com/modelcontextprotocol/registry/releases/download/${LATEST_RELEASE}/mcp-publisher_${LATEST_RELEASE#v}_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
-
-      - name: Validate server.json and detect MCP CLI bug
-        run: |
-          echo "=== Original server.json ==="
-          cat server.json | jq '.'
-          echo ""
-          echo "=== Checking for registryType fields ==="
-          registryType_count=$(cat server.json | jq '.packages[] | select(.registryType != null) | .registryType' | wc -l)
-          echo "Found $registryType_count registryType fields"
-          if [ "$registryType_count" -eq 0 ]; then
-            echo "ERROR: No registryType fields found in server.json"
-            exit 1
-          fi
-          echo "✓ server.json validation passed"
-
-      - name: Login to MCP Registry
-        if: false  # DISABLED: Already registered with MCP Registry
-        run: ./mcp-publisher login github-oidc
-
-      - name: Publish to MCP Registry
-        if: false  # DISABLED: Already registered with MCP Registry
-        run: |
-          echo "=== Attempting MCP Registry publishing ==="
-          echo "Current working directory: $(pwd)"
-          echo "MCP Publisher version:"
-          ./mcp-publisher --version || echo "Version command failed"
-          echo ""
-          echo "=== Final server.json before publishing ==="
-          cat server.json | jq '.'
-          echo ""
-          echo "=== Publishing to MCP Registry ==="
-          ./mcp-publisher publish --verbose || {
-            echo "=== MCP Publisher failed - this is a known bug ==="
-            echo "The MCP Publisher CLI has a bug that converts 'registryType' to 'registry_type'"
-            echo "Your PyPI package sqlite-mcp-server-enhanced v2.6.0 is successfully published!"
-            echo "Manual MCP Registry registration may be needed until the CLI bug is fixed."
-            exit 1
-          }
+      # MCP Registry steps removed - registration was completed manually
 
       # Generate GitHub attestations for supply chain security
       - name: Generate artifact attestation
@@ -132,8 +89,4 @@ jobs:
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 
-      - name: Verify publication
-        if: false  # DISABLED: Already registered with MCP Registry
-        run: |
-          sleep 30  # Wait for registry to update
-          curl "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.neverinfamous/sqlite-mcp-server" | jq .
+      # MCP Registry verification removed - registration was completed manually
