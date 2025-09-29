@@ -55,9 +55,12 @@ jobs:
         id: version
         run: |
           if [[ $GITHUB_REF == refs/tags/* ]]; then
-            echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+            # Strip the v prefix to match docker-build.yml semver format
+            VERSION=${GITHUB_REF#refs/tags/}
+            VERSION=${VERSION#v}  # Remove 'v' prefix if present
+            echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
           else
-            echo "VERSION=v2.6.0" >> $GITHUB_OUTPUT
+            echo "VERSION=2.6.0" >> $GITHUB_OUTPUT
           fi
 
       - name: Build and push Docker image
