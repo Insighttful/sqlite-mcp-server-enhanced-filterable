@@ -75,8 +75,8 @@ jobs:
         tags: |
           # Always create latest tag for master branch pushes with attestations
           type=raw,value=latest,enable={{is_default_branch}}
-          # Create version tags (v1.0.0) when pushing git tags
-          type=semver,pattern={{version}}
+          # Create version tags (v2.6.0) when pushing git tags - keep the v prefix
+          type=semver,pattern=v{{version}}
           # Create SHA tags for attestation linking
           type=sha,prefix=master-{{date 'YYYYMMDD-HHmmss'}}-
 
@@ -181,18 +181,10 @@ jobs:
         subject-digest: ${{ steps.build.outputs.digest }}
         push-to-registry: true
 
-    - name: Extract version for attestation
-      if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
-      id: version
-      run: |
-        VERSION=${{ github.ref_name }}
-        VERSION=${VERSION#v}  # Remove 'v' prefix
-        echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
-
     - name: Generate artifact attestation for version tag
       if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
       uses: actions/attest-build-provenance@v3
       with:
-        subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.VERSION }}
+        subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}
         subject-digest: ${{ steps.build.outputs.digest }}
         push-to-registry: true
