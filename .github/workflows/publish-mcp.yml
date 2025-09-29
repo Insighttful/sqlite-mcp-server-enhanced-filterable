@@ -1,4 +1,4 @@
-name: Publish to MCP Registry
+name: Build and Publish Docker Images
 
 on:
   push:
@@ -40,7 +40,7 @@ jobs:
           UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
         run: |
           # Try to publish, but don't fail if version already exists
-          uv publish || echo "PyPI publish failed (possibly version already exists) - continuing with Docker and MCP Registry"
+          uv publish || echo "PyPI publish failed (possibly version already exists) - continuing with Docker build"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -75,7 +75,7 @@ jobs:
           labels: |
             io.modelcontextprotocol.server.name=io.github.neverinfamous/sqlite-mcp-server
           # Enable attestations for supply chain security
-          attestations: true
+          # attestations: true  # Temporarily disabled - may be causing MCP registry issues
           provenance: true
           sbom: true
 
