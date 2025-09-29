@@ -78,7 +78,7 @@ jobs:
           # Create version tags (v1.0.0) when pushing git tags
           type=semver,pattern={{version}}
           # Create SHA tags for attestation linking
-          type=sha,prefix={{branch}}-{{date 'YYYYMMDD-HHmmss'}}-
+          type=sha,prefix={{date 'YYYYMMDD-HHmmss'}}-
 
     # Build locally first for security scanning (AMD64 only)
     - name: Build Docker image for scanning
