@@ -187,7 +187,7 @@ jobs:
       if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
       uses: actions/attest-build-provenance@v3
       with:
-        subject-name: writenotenow/sqlite-mcp-server:latest
+        subject-name: docker.io/writenotenow/sqlite-mcp-server:latest
         subject-digest: ${{ steps.build.outputs.digest }}
         push-to-registry: true
 
@@ -195,6 +195,6 @@ jobs:
       if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
       uses: actions/attest-build-provenance@v3
       with:
-        subject-name: writenotenow/sqlite-mcp-server:v2.6.0
+        subject-name: docker.io/writenotenow/sqlite-mcp-server:v2.6.0
         subject-digest: ${{ steps.build.outputs.digest }}
         push-to-registry: true
