@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-*Last Updated: September 24, 2025 3:36 AM EST*
+*Last Updated: September 30, 2025 11:33 AM EST*
 
 *Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.0*
 
@@ -40,14 +40,18 @@ Transform SQLite into a powerful, AI-ready database engine with **73 specialized
 
 **Test all 73 tools in 30 seconds!**
 
+Quick smoke test:
 ```bash
-# Quick smoke test
 python test_runner.py --quick
+```
 
-# Standard comprehensive test (recommended)
+Standard comprehensive test (recommended):
+```bash
 python test_runner.py --standard
+```
 
-# Full test suite with edge cases
+Full test suite with edge cases:
+```bash
 python test_runner.py --full
 ```
 
@@ -74,12 +78,12 @@ python test_runner.py --full
 
 **NEW: Comprehensive SQL injection protection testing**
 
+Test SQL injection protection (from tests directory):
 ```bash
-# Test SQL injection protection (from tests directory)
 cd tests && python test_sql_injection.py
-
-# Expected result: 🛡️ Overall security posture: STRONG
 ```
+
+Expected result: 🛡️ Overall security posture: STRONG
 
 **What it tests:**
 - Protection against the SQL injection vulnerability found in original Anthropic SQLite MCP server
@@ -92,10 +96,14 @@ cd tests && python test_sql_injection.py
 ## 🚀 **Quick Start**
 
 ### **Option 1: Docker (Recommended)**
-```bash
-# Pull and run instantly
-docker pull writenotenow/sqlite-mcp-server:latest
 
+Pull and run instantly:
+```bash
+docker pull writenotenow/sqlite-mcp-server:latest
+```
+
+Run with volume mount:
+```bash
 docker run -i --rm \
   -v $(pwd):/workspace \
   writenotenow/sqlite-mcp-server:latest \
@@ -105,17 +113,21 @@ docker run -i --rm \
 #### 🛡️ **Supply Chain Security**
 For enhanced security and reproducible builds, use SHA-pinned images:
 
+Find available SHA tags at: https://hub.docker.com/r/writenotenow/sqlite-mcp-server/tags
+Look for tags starting with "master-" or "sha256-" for cryptographically verified builds
+
+Option 1: Human-readable timestamped builds (recommended)
 ```bash
-# Find available SHA tags at: https://hub.docker.com/r/writenotenow/sqlite-mcp-server/tags
-# Look for tags starting with "master-" or "sha256-" for cryptographically verified builds
-
-# Option 1: Human-readable timestamped builds (recommended)
 docker pull writenotenow/sqlite-mcp-server:master-YYYYMMDD-HHMMSS-<commit>
+```
 
-# Option 2: Multi-arch manifest digest (maximum security)
+Option 2: Multi-arch manifest digest (maximum security)
+```bash
 docker pull writenotenow/sqlite-mcp-server@sha256:<manifest-digest>
+```
 
-# Example: Run with cryptographically verified image
+Example: Run with cryptographically verified image
+```bash
 docker run -i --rm \
   -v $(pwd):/workspace \
   writenotenow/sqlite-mcp-server:master-YYYYMMDD-HHMMSS-<commit> \
@@ -139,23 +151,46 @@ docker run -i --rm \
 - ✅ **Reproducible Builds** - Exact image verification for compliance
 
 ### **Option 2: Python Installation**
+
+Install from PyPI:
 ```bash
-# Install from PyPI
 pip install sqlite-mcp-server-enhanced
+```
 
-# Or install from source
+Or install from source:
+```bash
 git clone https://github.com/neverinfamous/sqlite-mcp-server.git
-cd sqlite-mcp-server
-pip install -r requirements.txt
+```
 
-# Run the server
+Navigate to directory:
+```bash
+cd sqlite-mcp-server
+```
+
+Install requirements:
+```bash
+pip install -r requirements.txt
+```
+
+Run the server:
+```bash
 python start_sqlite_mcp.py --db-path ./database.db
 ```
 
 ### **Option 3: Test in 30 Seconds**
+
+Clone repository:
 ```bash
 git clone https://github.com/neverinfamous/sqlite-mcp-server.git
+```
+
+Navigate to directory:
+```bash
 cd sqlite-mcp-server
+```
+
+Run quick test:
+```bash
 python test_runner.py --quick
 ```
 
@@ -216,24 +251,28 @@ python test_runner.py --quick
 ## 🎨 **Usage Examples**
 
 ### **Data Analysis Workflow**
+
+1. Quick validation:
 ```bash
-# 1. Quick validation
 python test_runner.py --quick
-
-# 2. Start with your data
-python start_sqlite_mcp.py --db-path ./sales_data.db
-
-# 3. Use with Claude/Cursor for:
-#    - Statistical analysis of your datasets
-#    - Text processing and pattern extraction  
-#    - Vector similarity search
-#    - Geospatial analysis and mapping
-#    - Business intelligence insights
 ```
 
-### **Docker Development**
+2. Start with your data:
 ```bash
-# Development with live reload
+python start_sqlite_mcp.py --db-path ./sales_data.db
+```
+
+3. Use with Claude/Cursor for:
+   - Statistical analysis of your datasets
+   - Text processing and pattern extraction  
+   - Vector similarity search
+   - Geospatial analysis and mapping
+   - Business intelligence insights
+
+### **Docker Development**
+
+Development with live reload:
+```bash
 docker run -i --rm \
   -v $(pwd):/workspace \
   -e SQLITE_DEBUG=true \
