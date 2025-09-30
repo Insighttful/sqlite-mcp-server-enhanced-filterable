@@ -73,13 +73,16 @@ jobs:
         flavor: |
           latest=auto
         tags: |
-          # Always create latest tag for master branch pushes with attestations
+          # Always create latest tag for master branch pushes
           type=raw,value=latest,enable={{is_default_branch}}
           # Create version tags (v2.6.0) when pushing git tags - keep the v prefix
           type=semver,pattern={{raw}}
-          # Create SHA tags with appropriate prefixes
-          type=sha,prefix=master-{{date 'YYYYMMDD-HHmmss'}}-,enable={{is_default_branch}}
-          type=sha,prefix=sha-,enable=${{ startsWith(github.ref, 'refs/tags/') }}
+          # Always create timestamped SHA tags for master branch (even on version tag builds)
+          type=sha,prefix=master-{{date 'YYYYMMDD-HHmmss'}}-
+          # Always create short SHA tags for version builds (even from master)
+          type=sha,prefix=sha-
+          # Create branch-specific timestamped tags for any branch
+          type=sha,prefix={{branch}}-{{date 'YYYYMMDD-HHmmss'}}-
 
     # Build locally first for security scanning (AMD64 only)
     - name: Build Docker image for scanning
