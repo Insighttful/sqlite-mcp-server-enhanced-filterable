@@ -17,6 +17,8 @@ permissions:
   packages: write
   security-events: write  # For security scanning
   pull-requests: write    # For PR comments
+  id-token: write        # For supply chain attestations
+  attestations: write    # For generating attestations
 
 jobs:
   test:
@@ -176,6 +178,9 @@ jobs:
         labels: ${{ steps.meta.outputs.labels }}
         cache-from: type=gha
         cache-to: type=gha,mode=max
+        # Enable attestations for supply chain security
+        provenance: mode=max
+        sbom: true
 
     - name: Test Docker image functionality
       if: github.event_name != 'pull_request'

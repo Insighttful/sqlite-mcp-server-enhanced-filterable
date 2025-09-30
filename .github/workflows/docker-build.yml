@@ -76,7 +76,7 @@ jobs:
           # Always create latest tag for master branch pushes with attestations
           type=raw,value=latest,enable={{is_default_branch}}
           # Create version tags (v2.6.0) when pushing git tags - keep the v prefix
-          type=semver,pattern=v{{version}}
+          type=semver,pattern={{raw}}
           # Create SHA tags with appropriate prefixes
           type=sha,prefix=master-{{date 'YYYYMMDD-HHmmss'}}-,enable={{is_default_branch}}
           type=sha,prefix=sha-,enable=${{ startsWith(github.ref, 'refs/tags/') }}
@@ -101,14 +101,14 @@ jobs:
         curl -sSfL https://raw.githubusercontent.com/docker/scout-cli/main/install.sh | sh -s --
         
         # Verify image exists
-        docker images local-scan:${{ matrix.variant.name }}
+        docker images local-scan:latest
         
         # Run security scan - block vulnerabilities above medium level (critical, high)
-        echo "🔍 Running Docker Scout security scan for local-scan:${{ matrix.variant.name }}"
+        echo "🔍 Running Docker Scout security scan for local-scan:latest"
         
         # Run scan with timeout and capture output to analyze
         echo "⏱️ Running Docker Scout scan (max 8 minutes)..."
-        if timeout 480 docker scout cves local-scan:${{ matrix.variant.name }} > scout_output.txt 2>&1; then
+        if timeout 480 docker scout cves local-scan:latest > scout_output.txt 2>&1; then
           echo "📊 Scan completed successfully"
           cat scout_output.txt
           
