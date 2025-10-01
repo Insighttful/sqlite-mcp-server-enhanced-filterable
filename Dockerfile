@@ -1,5 +1,8 @@
-# Use a Python image with uv pre-installed
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS uv
+# Use Alpine with uv pre-installed
+FROM ghcr.io/astral-sh/uv:python3.13-alpine AS uv
+
+# Upgrade OpenSSL to patched version immediately
+RUN apk add --no-cache --upgrade openssl=3.5.4-r0
 
 # Install the project into `/app`
 WORKDIR /app
@@ -22,13 +25,16 @@ ADD . /app
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable
 
-FROM python:3.13-slim-bookworm
+FROM python:3.13-alpine
+
+# Upgrade OpenSSL to patched version FIRST THING
+RUN apk add --no-cache --upgrade openssl=3.5.4-r0
 
 # Add MCP registry label for package validation
 LABEL io.modelcontextprotocol.server.name="io.github.neverinfamous/sqlite-mcp-server"
 
 # Create app user
-RUN groupadd --gid 1000 app && useradd --uid 1000 --gid app --shell /bin/bash --create-home app
+RUN addgroup -g 1000 app && adduser -u 1000 -G app -s /bin/sh -D app
 
 WORKDIR /app
 
