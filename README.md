@@ -29,6 +29,7 @@ Transform SQLite into a powerful, AI-ready database engine with **73 specialized
 
 ### Resources & Information
 - [🏆 Why Choose SQLite MCP Server?](#-why-choose-sqlite-mcp-server)
+- [🔍 AI-Powered Wiki Search](#-ai-powered-wiki-search)
 - [📚 Complete Documentation](#-complete-documentation)
 - [🔗 Additional Resources](#-additional-resources)
 - [🚀 Quick Links](#-quick-links)
@@ -438,6 +439,26 @@ The SQLite MCP Server provides **73 specialized tools** across **14 categories**
 
 [⬆️ Back to Table of Contents](#-table-of-contents)  
 
+## 🔍 **AI-Powered Wiki Search**
+
+**[→ Search the Documentation with AI](https://search.adamic.tech)**
+
+Can't find what you're looking for? Use our **AI-powered search interface** to query the complete wiki documentation:
+
+- 🤖 **AI-Enhanced Mode** - Get natural language answers with source attribution
+- ⚡ **Vector Search Mode** - Find relevant documentation chunks instantly
+- 📚 **Searches All 73 Tools** - Complete coverage of the entire wiki
+- 🎯 **Context-Aware** - Understands your questions and provides relevant examples
+
+**Example queries:**
+- "How do I prevent SQL injection attacks?"
+- "What statistical analysis tools are available?"
+- "How do I set up vector search with embeddings?"
+
+The search interface uses Cloudflare's AutoRAG technology to provide intelligent, context-aware answers from our comprehensive wiki documentation.
+
+[⬆️ Back to Table of Contents](#-table-of-contents)
+
 ## 📚 **Complete Documentation**
 
 **[→ Wiki: Comprehensive Documentation & Examples](https://github.com/neverinfamous/sqlite-mcp-server/wiki)**
@@ -468,6 +489,7 @@ Comprehensive documentation including:
 
 | Action | Command |
 |--------|---------|
+| **AI-Powered Search** | [search.adamic.tech](https://search.adamic.tech) |
 | **Test Everything** | `python test_runner.py --standard` |
 | **Docker Quick Start** | `docker run -i --rm -v $(pwd):/workspace writenotenow/sqlite-mcp-server:latest` |
 | **Install from PyPI** | `pip install sqlite-mcp-server-enhanced` |
