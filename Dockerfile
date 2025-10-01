@@ -22,7 +22,7 @@ ADD . /app
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable
 
-FROM python:3.13-slim
+FROM python:3.13-slim-bookworm
 
 # Add MCP registry label for package validation
 LABEL io.modelcontextprotocol.server.name="io.github.neverinfamous/sqlite-mcp-server"
