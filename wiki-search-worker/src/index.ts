@@ -39,18 +39,275 @@ const HTML_CONTENT = `<!DOCTYPE html>
             background: var(--background);
             color: var(--text-color);
             min-height: 100vh;
-            padding: 2rem 1rem;
+            padding-top: 120px;
         }
-        .container { max-width: 900px; margin: 0 auto; width: 100%; }
-        .header { text-align: center; margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-color); }
-        .header h1 { font-size: 2.5rem; margin-bottom: 0.75rem; font-weight: 700; color: var(--text-color); }
-        .header p { font-size: 1.1rem; color: var(--text-muted); }
+        /* Header Navigation */
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            contain: layout style;
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .logo-link { display: inline-block; text-decoration: none; }
+        .logo { height: 58px; width: 58px; display: block; object-fit: contain; }
+        .main-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-left: 0.5rem;
+        }
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            background: var(--background-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-link:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .nav-text { display: inline; }
+        .nav-icon { display: none; }
+        .site-tagline {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-left: auto;
+            margin-right: 0.5rem;
+            line-height: 1.2;
+        }
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            padding: 0.5rem;
+            border: none;
+            background: none;
+            margin-left: 0.5rem;
+        }
+        .hamburger span {
+            width: 24px;
+            height: 2px;
+            background: var(--text-color);
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+        .hamburger.active span:nth-child(1) { transform: rotate(-45deg) translate(-5px, 6px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(45deg) translate(-5px, -6px); }
+        
+        /* Mobile Navigation */
+        .mobile-nav-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+        }
+        .mobile-nav {
+            display: block;
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 280px;
+            height: 100vh;
+            background: var(--background);
+            border-left: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: right 0.3s ease;
+            padding: 2rem 1rem;
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+        }
+        .mobile-nav.active { right: 0; }
+        .mobile-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .mobile-nav-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        .mobile-nav-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-color);
+            padding: 0.5rem;
+        }
+        .mobile-nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .mobile-nav-links .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--background-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .mobile-nav-links .nav-link:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .mobile-nav-links .nav-link .nav-text { display: inline; }
+        .mobile-nav-links .nav-link .nav-icon { display: inline; }
+        
+        /* Footer Styles */
+        .footer {
+            background: var(--background-alt);
+            border-top: 1px solid var(--border-color);
+            margin-top: 3rem;
+            padding: 2rem 0 1rem;
+            contain: layout style paint;
+        }
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+        }
+        .footer-section h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 1rem;
+        }
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .footer-section li {
+            margin-bottom: 0.5rem;
+        }
+        .footer-section a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .footer-section a:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem 0;
+            border-top: 1px solid var(--border-color);
+            margin-top: 1.5rem;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .footer-bottom p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+        .footer-bottom a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .footer-bottom a:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            body { padding-top: 100px; }
+            .header-content { padding: 0 1rem; }
+            .main-nav { display: none; }
+            .site-tagline { display: none; }
+            .hamburger { display: flex; }
+            .footer { padding: 1.5rem 0 1rem; }
+            .footer-content {
+                padding: 0 1rem;
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            .footer-section ul {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 1rem;
+                justify-content: center;
+            }
+            .footer-section li {
+                margin-bottom: 0;
+                display: inline-block;
+            }
+            .footer-bottom {
+                padding: 1rem 1rem 0;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            .footer-section h2 { font-size: 1rem; }
+            .footer-section a { font-size: 0.875rem; }
+        }
+        .container { max-width: 900px; margin: 0 auto; width: 100%; padding: 2rem 1rem; }
+        .page-header { text-align: center; margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 2px solid var(--border-color); }
+        .page-header h1 { font-size: 2.5rem; margin-bottom: 0.75rem; font-weight: 700; color: var(--text-color); }
+        .page-header p { font-size: 1.1rem; color: var(--text-muted); }
         .search-card {
             background: var(--background-alt);
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 2rem;
             margin-bottom: 2rem;
+            contain: layout style paint;
         }
         #searchInput {
             width: 100%;
@@ -128,7 +385,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
         }
         .result-content { line-height: 1.8; color: var(--text-color); white-space: pre-wrap; }
         .error { background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 8px; border: 1px solid #fecaca; }
-        .examples { background: var(--background-alt); border: 1px solid var(--border-color); border-radius: 8px; padding: 2rem; margin-bottom: 2rem; }
+        .examples { background: var(--background-alt); border: 1px solid var(--border-color); border-radius: 8px; padding: 2rem; margin-bottom: 2rem; contain: layout style paint; }
         .example-btn {
             display: block;
             width: 100%;
@@ -149,7 +406,6 @@ const HTML_CONTENT = `<!DOCTYPE html>
             padding: 1.5rem;
             background: var(--background-alt);
             border-radius: 8px;
-            border-left: 4px solid var(--primary-color);
             border: 1px solid var(--border-color);
             border-left: 4px solid var(--primary-color);
         }
@@ -182,6 +438,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
             background: var(--background-alt);
             border: 1px solid var(--border-color);
             border-radius: 8px;
+            contain: layout style;
         }
         .social-share-label {
             font-size: 0.875rem;
@@ -225,9 +482,6 @@ const HTML_CONTENT = `<!DOCTYPE html>
             transition: opacity 0.3s;
         }
         .share-success.show { opacity: 1; }
-        .footer { text-align: center; color: var(--text-muted); margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color); }
-        .footer a { color: var(--text-color); text-decoration: underline; font-weight: 500; }
-        .footer a:hover { color: var(--primary-color); }
         
         /* Dark mode support */
         @media (prefers-color-scheme: dark) {
@@ -240,6 +494,16 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 --background-alt: #1f2937;
             }
             body { background: var(--background); color: var(--text-color); }
+            .site-header { background: rgba(17, 24, 39, 0.95); border-bottom-color: var(--border-color); }
+            .nav-link { background: var(--background-alt); border-color: var(--border-color); color: var(--text-color); }
+            .nav-link:hover, .nav-link.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+            .hamburger span { background: var(--text-color); }
+            .mobile-nav { background: var(--background); border-left-color: var(--border-color); }
+            .mobile-nav-header { border-bottom-color: var(--border-color); }
+            .mobile-nav-header h2 { color: var(--text-color); }
+            .mobile-nav-close { color: var(--text-color); }
+            .mobile-nav-links .nav-link { background: var(--background-alt); border-color: var(--border-color); color: var(--text-color); }
+            .mobile-nav-links .nav-link:hover { background: var(--primary-color); color: white; border-color: var(--primary-color); }
             .search-card { background: var(--background-alt); border-color: var(--border-color); }
             .result-card { background: var(--background-alt); border-color: var(--border-color); }
             .examples { background: var(--background-alt); border-color: var(--border-color); }
@@ -255,12 +519,113 @@ const HTML_CONTENT = `<!DOCTYPE html>
             .social-btn { background: var(--background-alt); border-color: var(--border-color); }
             .social-btn.reddit { color: #FF7B54; border-color: #FF7B54; }
             .social-btn.discord { color: #7289DA; border-color: #7289DA; }
+            .footer { background: var(--background-alt); border-top-color: var(--border-color); }
+            .footer-section h2 { color: var(--text-color); }
+            .footer-section a { color: var(--text-color); }
+            .footer-section a:hover { color: var(--primary-color); }
+            .footer-bottom { border-top-color: var(--border-color); }
+            .footer-bottom p { color: var(--text-muted); }
+            .footer-bottom a { color: var(--text-color); }
+            .footer-bottom a:hover { color: var(--primary-color); }
         }
     </style>
 </head>
 <body>
+    <header class="site-header">
+        <div class="header-content">
+            <a href="https://adamic.tech/" class="logo-link">
+                <img src="https://adamic.tech/assets/images/logo.webp" alt="Adamic Logo" class="logo" width="58" height="58">
+            </a>
+            <nav class="main-nav">
+                <a href="https://adamic.tech/" class="nav-link" title="Home">
+                    <span class="nav-text">Home</span>
+                    <span class="nav-icon">🏠</span>
+                </a>
+                <a href="https://adamic.tech/articles/" class="nav-link" title="Articles">
+                    <span class="nav-text">Articles</span>
+                    <span class="nav-icon">📚</span>
+                </a>
+                <a href="https://search.adamic.tech" class="nav-link active" title="AI Search">
+                    <span class="nav-text">AI Search</span>
+                    <span class="nav-icon">🔍</span>
+                </a>
+                <a href="https://adamic.tech/faq.html" class="nav-link" title="FAQ">
+                    <span class="nav-text">FAQ</span>
+                    <span class="nav-icon">❓</span>
+                </a>
+                <a href="https://adamic.tech/contact.html" class="nav-link" title="Contact">
+                    <span class="nav-text">Contact</span>
+                    <span class="nav-icon">📧</span>
+                </a>
+                <a href="https://hub.docker.com/u/writenotenow" target="_blank" rel="noopener" class="nav-link" title="Docker Hub">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display: inline-block; vertical-align: middle;">
+                        <path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.186m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .101.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338 0-.676.30-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983 0 1.944-.09 2.86-.266a12.248 12.248 0 003.255-1.138A11.382 11.382 0 0016.366 16c.412-.738.744-1.527.991-2.35l.144-.005c.131 0 .263-.001.394-.005.494-.011.98-.097 1.42-.25.394-.138.748-.315 1.055-.528l.365-.253-.4-.288c-.048-.034-.16-.117-.25-.16l-.004-.002c-.287-.208-.82-.582-1.327-.582z"/>
+                    </svg>
+                </a>
+                <a href="https://github.com/neverinfamous" target="_blank" rel="noopener" class="nav-link" title="GitHub">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display: inline-block; vertical-align: middle;">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                </a>
+            </nav>
+            <div class="site-tagline">MCP Server Documentation & Support</div>
+            
+            <!-- Hamburger Menu Button -->
+            <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+    
+    <!-- Mobile Navigation Overlay -->
+    <div class="mobile-nav-overlay" id="mobile-nav-overlay"></div>
+    
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobile-nav">
+        <div class="mobile-nav-header">
+            <h2>Adamic.tech</h2>
+            <button class="mobile-nav-close" id="mobile-nav-close" aria-label="Close navigation menu">×</button>
+        </div>
+        <div class="mobile-nav-links">
+            <a href="https://adamic.tech/" class="nav-link" title="Home">
+                <span class="nav-text">Home</span>
+                <span class="nav-icon">🏠</span>
+            </a>
+            <a href="https://adamic.tech/articles/" class="nav-link" title="Articles">
+                <span class="nav-text">Articles</span>
+                <span class="nav-icon">📚</span>
+            </a>
+            <a href="https://search.adamic.tech" class="nav-link" title="AI Search" style="background: var(--primary-color); color: white;">
+                <span class="nav-text">AI Search</span>
+                <span class="nav-icon">🔍</span>
+            </a>
+            <a href="https://adamic.tech/faq.html" class="nav-link" title="FAQ">
+                <span class="nav-text">FAQ</span>
+                <span class="nav-icon">❓</span>
+            </a>
+            <a href="https://adamic.tech/contact.html" class="nav-link" title="Contact">
+                <span class="nav-text">Contact</span>
+                <span class="nav-icon">📧</span>
+            </a>
+            <a href="https://hub.docker.com/u/writenotenow" target="_blank" rel="noopener" class="nav-link" title="Docker Hub">
+                <span class="nav-text">Docker Hub</span>
+                <svg width="18" height="23" viewBox="0 0 24 24" fill="currentColor" style="display: inline-block; vertical-align: middle; padding: 4px 0;">
+                    <path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.186m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .101.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338 0-.676.30-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983 0 1.944-.09 2.86-.266a12.248 12.248 0 003.255-1.138A11.382 11.382 0 0016.366 16c.412-.738.744-1.527.991-2.35l.144-.005c.131 0 .263-.001.394-.005.494-.011.98-.097 1.42-.25.394-.138.748-.315 1.055-.528l.365-.253-.4-.288c-.048-.034-.16-.117-.25-.16l-.004-.002c-.287-.208-.82-.582-1.327-.582z"/>
+                </svg>
+            </a>
+            <a href="https://github.com/neverinfamous" target="_blank" rel="noopener" class="nav-link" title="GitHub">
+                <span class="nav-text">GitHub</span>
+                <svg width="18" height="23" viewBox="0 0 24 24" fill="currentColor" style="display: inline-block; vertical-align: middle; padding: 4px 0;">
+                    <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+    
     <div class="container">
-        <header class="header">
+        <header class="page-header">
             <h1>🔍 SQLite MCP Server Documentation Search</h1>
             <p>AI-Powered Natural Language Search for 73+ Database Tools and Features</p>
         </header>
@@ -330,7 +695,43 @@ const HTML_CONTENT = `<!DOCTYPE html>
         </main>
         
         <footer class="footer">
-            <p>Powered by <a href="https://github.com/neverinfamous/sqlite-mcp-server" target="_blank" rel="noopener">SQLite MCP Server</a> • <a href="https://adamic.tech" target="_blank" rel="noopener">Adamic.tech</a> • <a href="https://github.com/neverinfamous/sqlite-mcp-server/wiki" target="_blank" rel="noopener">Full Documentation</a></p>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h2>Open Source</h2>
+                    <ul>
+                        <li><a href="https://github.com/neverinfamous/memory-journal-mcp" target="_blank" rel="noopener">Memory Journal Source</a></li>
+                        <li><a href="https://github.com/neverinfamous/sqlite-mcp-server" target="_blank" rel="noopener">SQLite MCP</a></li>
+                        <li><a href="https://github.com/neverinfamous" target="_blank" rel="noopener">View Projects</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h2>Docker Images</h2>
+                    <ul>
+                        <li><a href="https://hub.docker.com/r/writenotenow/sqlite-mcp-server" target="_blank" rel="noopener">SQLite</a></li>
+                        <li><a href="https://hub.docker.com/r/writenotenow/memory-journal-mcp" target="_blank" rel="noopener">Memory Journal</a></li>
+                        <li><a href="https://hub.docker.com/u/writenotenow" target="_blank" rel="noopener">All Docker Images</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h2>Documentation</h2>
+                    <ul>
+                        <li><a href="https://github.com/neverinfamous/sqlite-mcp-server/wiki" target="_blank" rel="noopener">SQLite MCP Wiki</a></li>
+                        <li><a href="https://adamic.tech/articles/">Articles</a></li>
+                        <li><a href="https://adamic.tech/sitemap.html">Site Map</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h2>Support</h2>
+                    <ul>
+                        <li><a href="https://adamic.tech/contact.html">Contact</a></li>
+                        <li><a href="https://adamic.tech/security-policy.html">Security Policy</a></li>
+                        <li><a href="https://adamic.tech/faq.html">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Adamic. All rights reserved. | <a href="https://github.com/neverinfamous" target="_blank" rel="noopener">GitHub</a> | <a href="https://hub.docker.com/u/writenotenow" target="_blank" rel="noopener">Docker Hub</a> | <a href="https://adamic.tech/sitemap.html">Sitemap</a></p>
+            </div>
         </footer>
     </div>
     <script>
@@ -453,6 +854,30 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 }
             });
         });
+        // Mobile hamburger menu functionality
+        const hamburger = document.getElementById('hamburger-btn');
+        const mobileNav = document.getElementById('mobile-nav');
+        const mobileNavOverlay = document.getElementById('mobile-nav-overlay');
+        const mobileNavClose = document.getElementById('mobile-nav-close');
+        
+        function toggleMobileNav() {
+            hamburger.classList.toggle('active');
+            mobileNav.classList.toggle('active');
+            const isActive = mobileNav.classList.contains('active');
+            mobileNavOverlay.style.display = isActive ? 'block' : 'none';
+            document.body.style.overflow = isActive ? 'hidden' : '';
+        }
+        
+        function closeMobileNav() {
+            hamburger.classList.remove('active');
+            mobileNav.classList.remove('active');
+            mobileNavOverlay.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+        
+        if (hamburger) hamburger.addEventListener('click', toggleMobileNav);
+        if (mobileNavClose) mobileNavClose.addEventListener('click', closeMobileNav);
+        if (mobileNavOverlay) mobileNavOverlay.addEventListener('click', closeMobileNav);
     </script>
 </body>
 </html>`;
