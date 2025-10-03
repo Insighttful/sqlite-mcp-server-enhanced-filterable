@@ -1,12 +1,12 @@
 # SQLite MCP Server
 
-*Last Updated: September 30, 2025 11:33 AM EST*
+*Last Updated: October 3, 2025*
 
-*Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.0*
+*Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.1*
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-v2.6.0-green)
+![Version](https://img.shields.io/badge/version-v2.6.1-green)
 
 Transform SQLite into a powerful, AI-ready database engine with **73 specialized tools** for advanced analytics, JSON operations, text processing, vector search, geospatial operations, and intelligent workflow automation.
 
@@ -58,7 +58,7 @@ python test_runner.py --full
 
 **Expected output:**
 ```
-🚀 SQLite MCP Server Comprehensive Test Suite v2.6.0
+🚀 SQLite MCP Server Comprehensive Test Suite v2.6.1
 ================================================================
 
 🔍 Environment Detection:

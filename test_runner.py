@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # Version information
-VERSION = "2.6.0"
+VERSION = "2.6.1"
 TEST_SCRIPT = "tests/test_comprehensive.py"
 
 def check_python_version():
