@@ -2,6 +2,7 @@
   "include": [
     "src",
     "tests",
+    "examples",
     "*.py"
   ],
   "exclude": [
@@ -16,6 +17,15 @@
       "pythonVersion": "3.13",
       "extraPaths": [
         "./src",
+        "./examples",
+        "C:\\Users\\chris\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages"
+      ]
+    },
+    {
+      "root": "examples",
+      "pythonVersion": "3.13",
+      "extraPaths": [
+        "../src",
         "C:\\Users\\chris\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages"
       ]
     }

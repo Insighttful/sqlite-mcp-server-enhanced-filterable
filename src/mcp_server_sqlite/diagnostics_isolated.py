@@ -42,9 +42,9 @@ def isolated_validate_json(json_str):
         
     except Exception as e:
         # Try normalization
+        normalized = json_str  # Initialize before try block
         try:
             # Simple normalization without external dependencies
-            normalized = json_str
             
             # Replace single quotes with double quotes
             import re

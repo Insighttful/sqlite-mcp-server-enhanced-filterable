@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-* Last Updated October 4, 2025 1:22 AM EST *
+* Last Updated October 4, 2025 8:07 AM EST *
 
 *Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.1*
 
@@ -65,6 +65,7 @@ python test_runner.py --full
   ✅ SQLite 3.50.4 (JSONB supported)
   ✅ Python 3.12.11  
   ✅ MCP 1.14.0
+  ✅ Pyright strict type checking: PASS
 
 📊 Testing 73 Tools across 14 categories...
 
@@ -430,7 +431,8 @@ The SQLite MCP Server provides **73 specialized tools** across **14 categories**
 
 ✅ **AI-Friendly** - JSON auto-normalization and intelligent error messages reduce debugging time  
 ✅ **Just Works** - Built-in security and parameter binding with zero configuration  
-✅ **Smart Diagnostics** - Enhanced error context provides actionable guidance when issues occur
+✅ **Smart Diagnostics** - Enhanced error context provides actionable guidance when issues occur  
+✅ **Type Safe** - Passes strict Pyright type checking in Cursor for maximum code quality  
 ✅ **Instantly Testable** - Validate all 73 tools in 30 seconds  
 ✅ **Production Ready** - Enterprise-grade testing and validation  
 ✅ **Comprehensive** - Everything you need in one package  
@@ -443,19 +445,24 @@ The SQLite MCP Server provides **73 specialized tools** across **14 categories**
 
 **[→ Search the Documentation with AI](https://search.adamic.tech)**
 
-Can't find what you're looking for? Use our **AI-powered search interface** to query the complete wiki documentation:
+Can't find what you're looking for? Use our **AI-powered search interface** to search both SQLite and PostgreSQL MCP Server documentation:
 
-- 🤖 **AI-Enhanced Mode** - Get natural language answers with source attribution
-- ⚡ **Vector Search Mode** - Find relevant documentation chunks instantly
-- 📚 **Searches All 73 Tools** - Complete coverage of the entire wiki
-- 🎯 **Context-Aware** - Understands your questions and provides relevant examples
+- 🤖 **Natural Language Queries** - Ask questions in plain English and get AI-generated answers
+- ⚡ **Instant Results** - AI-enhanced answers with source attribution from both wikis
+- 📚 **Comprehensive Coverage** - Searches all 73 SQLite tools + 63 PostgreSQL tools (136 total)
+- 🎯 **Smart Context** - Understands technical questions and provides relevant examples
+- 🔄 **Dual Search Modes** - AI-Enhanced for synthesized answers, or Raw Docs for direct chunks
 
 **Example queries:**
 - "How do I prevent SQL injection attacks?"
 - "What statistical analysis tools are available?"
 - "How do I set up vector search with embeddings?"
+- "How do I use JSON helper tools for data normalization?"
+- "What SpatiaLite geospatial operations are available?"
 
-The search interface uses Cloudflare's AutoRAG technology to provide intelligent, context-aware answers from our comprehensive wiki documentation.
+**[→ Try AI Search Now](https://search.adamic.tech)**
+
+The search interface uses Cloudflare's AI Search technology to provide intelligent, context-aware answers from comprehensive wiki documentation for both SQLite and PostgreSQL MCP Servers.
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
@@ -513,10 +520,11 @@ Comprehensive documentation including:
 
 ## 📈 **Project Stats**
 
-- **73 Tools** across 14 categories
+- **73 Tools** across 14 categories (all tested and verified ✅)
 - **2,000+ lines** of comprehensive documentation  
 - **Multi-platform** support (Windows, Linux, macOS)
 - **Docker images** for amd64 and arm64
+- **Strict type checking** with Pyright for code quality
 - **Enterprise testing** with comprehensive validation
 - **Active development** with regular updates
 

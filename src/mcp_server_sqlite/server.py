@@ -1842,6 +1842,24 @@ async def main(db_path: str = "sqlite_mcp.db"):
             logger.error(f"Unknown prompt: {name}")
             raise ValueError(f"Unknown prompt: {name}")
 
+    # Tool handler helper functions to reduce complexity
+    async def _handle_list_tables() -> list[types.TextContent]:
+        """Handle list_tables tool"""
+        results = db._execute_query(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        )
+        return [types.TextContent(type="text", text=str(results))]
+    
+    async def _handle_describe_table(arguments: dict[str, Any]) -> list[types.TextContent]:
+        """Handle describe_table tool"""
+        if not arguments or "table_name" not in arguments:
+            raise ValueError("Missing table_name argument")
+            
+        results = db._execute_query(
+            f"PRAGMA table_info({arguments['table_name']})"
+        )
+        return [types.TextContent(type="text", text=str(results))]
+
     @server.list_tools()
     async def handle_list_tools() -> list[types.Tool]:
         """List available tools"""
@@ -3474,26 +3492,16 @@ async def main(db_path: str = "sqlite_mcp.db"):
             return basic_tools
 
     @server.call_tool()
-    async def handle_call_tool(
+    async def handle_call_tool(  # type: ignore[misc]
         name: str, arguments: dict[str, Any] | None
     ) -> list[types.TextContent | types.ImageContent | types.EmbeddedResource]:
         """Handle tool execution requests"""
         try:
-            # Handle basic tools
+            # Delegate to helper functions for basic tools
             if name == "list_tables":
-                results = db._execute_query(
-                    "SELECT name FROM sqlite_master WHERE type='table'"
-                )
-                return [types.TextContent(type="text", text=str(results))]
-
+                return await _handle_list_tables()
             elif name == "describe_table":
-                if not arguments or "table_name" not in arguments:
-                    raise ValueError("Missing table_name argument")
-                    
-                results = db._execute_query(
-                    f"PRAGMA table_info({arguments['table_name']})"
-                )
-                return [types.TextContent(type="text", text=str(results))]
+                return await _handle_describe_table(arguments or {})
 
             # Statistical Analysis Handlers (v2.1.0)
             elif name == "descriptive_statistics":
