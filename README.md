@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-*Last Updated: October 3, 2025*
+* Last Updated October 4, 2025 1:22 AM EST *
 
 *Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.1*
 
@@ -470,6 +470,19 @@ Comprehensive documentation including:
 - **Feature deep-dives** - Text processing, vector search, geospatial
 - **Best practices** - Query patterns, troubleshooting, workflows
 - **API reference** - Complete tool schemas and parameters
+
+**[→ GitHub Gists: Practical Examples & Use Cases](https://gist.github.com/neverinfamous/0c8ed77ddaff0edbe31df4f4e18c33ce)**
+
+9 curated gists with real-world examples:
+- **JSON Helper Tools** - Simplified JSON operations with auto-normalization
+- **Vector/Semantic Search** - AI-native embeddings and similarity search
+- **SpatiaLite GIS** - Geospatial operations and spatial indexing
+- **Performance Optimization** - Query tuning and index recommendations
+- **Security Best Practices** - SQL injection prevention and safe queries
+- **Real-World Use Cases** - Business intelligence and data analysis workflows
+- **Database Migration** - Schema evolution and data transformation
+- **Docker Deployment** - Production containerization strategies
+- **Complete Feature Showcase** - All 73 tools with comprehensive examples
 
 [⬆️ Back to Table of Contents](#-table-of-contents)
 
