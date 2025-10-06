@@ -30,7 +30,7 @@ jobs:
     - uses: actions/checkout@v4
     
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v6
       with:
         python-version: ${{ matrix.python-version }}
     
@@ -90,8 +90,6 @@ jobs:
           type=sha,prefix=master-{{date 'YYYYMMDD-HHmmss'}}-
           # Always create short SHA tags for version builds (even from master)
           type=sha,prefix=sha-
-          # Create branch-specific timestamped tags for any branch
-          type=sha,prefix={{branch}}-{{date 'YYYYMMDD-HHmmss'}}-
 
     # Build locally first for security scanning (AMD64 only)
     - name: Build Docker image for scanning
