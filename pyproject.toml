@@ -1,6 +1,6 @@
 [project]
 name = "sqlite-mcp-server-enhanced"
-version = "2.6.1"
+version = "2.6.2"
 description = "A SQLite MCP server with JSONB support, database administration tools, and advanced database operations"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,7 +15,7 @@ authors = [
 license = {text = "MIT"}
 keywords = ["mcp", "sqlite", "database", "jsonb", "model-context-protocol"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
@@ -29,10 +29,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/neverinfamous/mcp_server_sqlite"
-Repository = "https://github.com/neverinfamous/mcp_server_sqlite"
-Issues = "https://github.com/neverinfamous/mcp_server_sqlite/issues"
-Documentation = "https://github.com/neverinfamous/mcp_server_sqlite#readme"
+Homepage = "https://github.com/neverinfamous/sqlite-mcp-server"
+Repository = "https://github.com/neverinfamous/sqlite-mcp-server"
+Issues = "https://github.com/neverinfamous/sqlite-mcp-server/issues"
+Documentation = "https://github.com/neverinfamous/sqlite-mcp-server#readme"
 
 [build-system]
 requires = ["hatchling>=1.27.0"]
