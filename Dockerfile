@@ -23,7 +23,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # Installing separately from its dependencies allows optimal layer caching
 ADD . /app
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --no-editable
+    uv sync --frozen --no-dev
 
 FROM python:3.13-alpine
 
@@ -40,6 +40,9 @@ WORKDIR /app
 
 # Copy the virtual environment from the uv stage
 COPY --from=uv --chown=app:app /app/.venv /app/.venv
+
+# Copy the source code (needed for non-editable installs)
+COPY --from=uv --chown=app:app /app/src /app/src
 
 # Place executables in the environment at the front of the path
 ENV PATH="/app/.venv/bin:$PATH"
