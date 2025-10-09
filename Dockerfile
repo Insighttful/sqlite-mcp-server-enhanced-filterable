@@ -39,10 +39,17 @@ RUN addgroup -g 1000 app && adduser -u 1000 -G app -s /bin/sh -D app
 WORKDIR /app
 
 # Copy the virtual environment from the uv stage
-COPY --from=uv --chown=app:app /app/.venv /app/.venv
+COPY --from=uv /app/.venv /app/.venv
 
 # Copy the source code (needed for non-editable installs)
-COPY --from=uv --chown=app:app /app/src /app/src
+COPY --from=uv /app/src /app/src
+
+# Fix broken Python symlinks from uv stage - point to system Python
+RUN rm -f /app/.venv/bin/python* && \
+    ln -s /usr/local/bin/python3 /app/.venv/bin/python && \
+    ln -s /usr/local/bin/python3 /app/.venv/bin/python3 && \
+    ln -s /usr/local/bin/python3 /app/.venv/bin/python3.13 && \
+    chown -R app:app /app
 
 # Place executables in the environment at the front of the path
 ENV PATH="/app/.venv/bin:$PATH"
