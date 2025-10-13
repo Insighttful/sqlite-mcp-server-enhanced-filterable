@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-*Last Updated October 9, 2025 - Production/Stable v2.6.3*
+*Last Updated October 13, 2025 - Production/Stable v2.6.3*
 
 *Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.3*
 
