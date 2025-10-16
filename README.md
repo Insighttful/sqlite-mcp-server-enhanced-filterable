@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-Last Updated October 16, 2025 7:01 PM EST - Production/Stable v2.6.3
+Last Updated October 16, 2025 7:13 PM EST - Production/Stable v2.6.3
 
 *Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.3*
 
@@ -70,7 +70,7 @@ python test_runner.py --full
 
 🔍 Environment Detection:
   ✅ SQLite 3.50.4 (JSONB supported)
-  ✅ Python 3.14.0  
+  ✅ Python 3.13.x  
   ✅ MCP 1.14.0
   ✅ Pyright strict type checking: PASS
 
