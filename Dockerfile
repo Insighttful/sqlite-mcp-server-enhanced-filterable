@@ -13,9 +13,6 @@ ENV UV_COMPILE_BYTECODE=1
 # Copy from the cache instead of linking since it's a mounted volume
 ENV UV_LINK_MODE=copy
 
-# Enable PyO3 forward compatibility for Python 3.14
-ENV PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
-
 # Install the project's dependencies using the lockfile and settings
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
