@@ -1,5 +1,5 @@
 # Use Alpine with uv pre-installed
-FROM ghcr.io/astral-sh/uv:python3.14-alpine AS uv
+FROM ghcr.io/astral-sh/uv:python3.13-alpine AS uv
 
 # Upgrade OpenSSL to patched version immediately
 RUN apk add --no-cache --upgrade openssl=3.5.4-r0
@@ -25,7 +25,7 @@ ADD . /app
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
-FROM python:3.14-alpine
+FROM python:3.13-alpine
 
 # Upgrade OpenSSL to patched version FIRST THING
 RUN apk add --no-cache --upgrade openssl=3.5.4-r0
@@ -48,7 +48,7 @@ COPY --from=uv /app/src /app/src
 RUN rm -f /app/.venv/bin/python* && \
     ln -s /usr/local/bin/python3 /app/.venv/bin/python && \
     ln -s /usr/local/bin/python3 /app/.venv/bin/python3 && \
-    ln -s /usr/local/bin/python3 /app/.venv/bin/python3.14 && \
+    ln -s /usr/local/bin/python3 /app/.venv/bin/python3.13 && \
     chown -R app:app /app
 
 # Place executables in the environment at the front of the path
