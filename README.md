@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-Last Updated October 13, 2025 6:22 AM EST - Production/Stable v2.6.3
+Last Updated October 18, 2025 9:11 PM EST - Production/Stable v2.6.3
 
 *Enterprise-grade SQLite with AI-native JSON operations & intelligent workflow automation – v2.6.3*
 
@@ -212,7 +212,46 @@ python test_runner.py --quick
 - 📦 **Automatic Parameter Serialization** - Direct object/array parameters, no manual JSON.stringify()
 - 🧠 **Enhanced JSON Error Diagnostics** - Intelligent error categorization with contextual guidance
 
-### **🔥 Core Capabilities**
+---
+
+## ⚡ **Install to Cursor IDE**
+
+### **One-Click Installation**
+
+Click the button below to install directly into Cursor:
+
+[![Install to Cursor](https://img.shields.io/badge/Install%20to%20Cursor-Click%20Here-blue?style=for-the-badge)](cursor://anysphere.cursor-deeplink/mcp/install?name=SQLite%20MCP%20Server&config=eyJzcWxpdGUtbWNwIjp7ImFyZ3MiOlsicnVuIiwiLWkiLCItLXJtIiwiLXYiLCIkKHB3ZCk6L3dvcmtzcGFjZSIsIndyaXRlbm90ZW5vdy9zcWxpdGUtbWNwLXNlcnZlcjpsYXRlc3QiLCItLWRiLXBhdGgiLCIvd29ya3NwYWNlL3NxbGl0ZV9tY3AuZGIiXSwiY29tbWFuZCI6ImRvY2tlciJ9fQ==)
+
+Or copy this deep link:
+```
+cursor://anysphere.cursor-deeplink/mcp/install?name=SQLite%20MCP%20Server&config=eyJzcWxpdGUtbWNwIjp7ImFyZ3MiOlsicnVuIiwiLWkiLCItLXJtIiwiLXYiLCIkKHB3ZCk6L3dvcmtzcGFjZSIsIndyaXRlbm90ZW5vdy9zcWxpdGUtbWNwLXNlcnZlcjpsYXRlc3QiLCItLWRiLXBhdGgiLCIvd29ya3NwYWNlL3NxbGl0ZV9tY3AuZGIiXSwiY29tbWFuZCI6ImRvY2tlciJ9fQ==
+```
+
+### **Prerequisites**
+- ✅ Docker installed and running
+- ✅ ~500MB disk space available
+
+### **Configuration**
+After installation, Cursor will use this Docker-based configuration:
+```json
+{
+  "sqlite-mcp": {
+    "command": "docker",
+    "args": [
+      "run", "-i", "--rm",
+      "-v", "$(pwd):/workspace",
+      "writenotenow/sqlite-mcp-server:latest",
+      "--db-path", "/workspace/sqlite_mcp.db"
+    ]
+  }
+}
+```
+
+**📖 [See Full Installation Guide →](https://github.com/neverinfamous/sqlite-mcp-server/wiki/Installation-and-Configuration)**
+
+---
+
+## 🔥 **Core Capabilities**
 - 📊 **Statistical Analysis** - Descriptive stats, percentiles, time series analysis
 - 🔍 **Advanced Text Processing** - Regex, fuzzy matching, phonetic search, similarity
 - 🧠 **Vector/Semantic Search** - AI-native embeddings, cosine similarity, hybrid search
