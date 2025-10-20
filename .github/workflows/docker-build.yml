@@ -82,14 +82,12 @@ jobs:
         tags: |
           # Always create latest tag for master branch pushes
           type=raw,value=latest,enable={{is_default_branch}}
-          # Always create version tags from pyproject.toml (v2.6.0)
+          # Always create version tags from pyproject.toml (v2.6.3)
           type=raw,value=v${{ steps.version.outputs.version }}
-          # Create version tags (v2.6.0) when pushing git tags - keep the v prefix
+          # Create version tags (v2.6.3) when pushing git tags - keep the v prefix
           type=semver,pattern={{raw}}
-          # Always create timestamped SHA tags for master branch (even on version tag builds)
-          type=sha,prefix=master-{{date 'YYYYMMDD-HHmmss'}}-
-          # Always create short SHA tags for version builds (even from master)
-          type=sha,prefix=sha-
+          # Create short SHA tags for traceability (e.g., sha-abc1234)
+          type=sha,prefix=sha-,format=short
 
     # Build locally first for security scanning (AMD64 only)
     - name: Build Docker image for scanning
