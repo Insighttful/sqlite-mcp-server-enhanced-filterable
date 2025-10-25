@@ -524,6 +524,8 @@ Comprehensive documentation including:
 - **Best practices** - Query patterns, troubleshooting, workflows
 - **API reference** - Complete tool schemas and parameters
 
+**📰 [Read the v2.6.0 Release Article](https://adamic.tech/articles/2025-09-22-sqlite-mcp-server-v2-6-0)** - Learn about JSON operations, auto-normalization, and enhanced security
+
 **[→ GitHub Gists: Practical Examples & Use Cases](https://gist.github.com/neverinfamous/0c8ed77ddaff0edbe31df4f4e18c33ce)**
 
 9 curated gists with real-world examples:
