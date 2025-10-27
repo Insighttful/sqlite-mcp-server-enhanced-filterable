@@ -70,7 +70,7 @@ python test_runner.py --full
 
 🔍 Environment Detection:
   ✅ SQLite 3.50.4 (JSONB supported)
-  ✅ Python 3.14.0  
+  ✅ Python 3.13.x  
   ✅ MCP 1.14.0
   ✅ Pyright strict type checking: PASS
 
