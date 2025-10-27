@@ -1,11 +1,11 @@
-FROM python:3.13-alpine as builder
+FROM python:3.13-alpine AS builder
 
 WORKDIR /app
 
 RUN apk add --no-cache gcc musl-dev linux-headers && \
     pip install --upgrade pip uv
 
-COPY pyproject.toml uv.lock* ./
+COPY pyproject.toml requirements.txt uv.lock* ./
 
 RUN uv pip install --python /usr/local/bin/python -r requirements.txt
 
