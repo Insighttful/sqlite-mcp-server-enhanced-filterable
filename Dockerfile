@@ -25,4 +25,4 @@ RUN pip install --no-deps -e .
 
 EXPOSE 8000
 
-ENTRYPOINT ["python", "-m", "mcp_server_sqlite"]
+ENTRYPOINT ["mcp-server-sqlite"]
