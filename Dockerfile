@@ -7,7 +7,7 @@ RUN apk add --no-cache gcc musl-dev linux-headers && \
 
 COPY pyproject.toml uv.lock* ./
 
-RUN uv pip install --python /usr/local/bin/python --system -r pyproject.toml
+RUN uv pip install --python /usr/local/bin/python -r pyproject.toml
 
 
 FROM python:3.13-alpine
