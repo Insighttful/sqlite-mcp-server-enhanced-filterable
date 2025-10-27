@@ -25,7 +25,7 @@ ADD . /app
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
-FROM python:3.13-alpine
+FROM python:3.14-alpine
 
 # Upgrade OpenSSL to patched version FIRST THING
 RUN apk add --no-cache --upgrade openssl=3.5.4-r0
