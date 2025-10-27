@@ -7,7 +7,7 @@ RUN apk add --no-cache gcc musl-dev linux-headers && \
 
 COPY pyproject.toml uv.lock* ./
 
-RUN uv pip install --python /usr/local/bin/python -r pyproject.toml
+RUN uv pip install --python /usr/local/bin/python -r requirements.txt
 
 
 FROM python:3.13-alpine
@@ -20,6 +20,8 @@ COPY --from=builder /usr/local/lib/python3.13/site-packages /usr/local/lib/pytho
 COPY --from=builder /usr/local/bin /usr/local/bin
 
 COPY . .
+
+RUN pip install --no-deps -e .
 
 EXPOSE 8000
 
