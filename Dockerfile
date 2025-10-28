@@ -30,6 +30,9 @@ FROM python:3.13-alpine
 # Upgrade OpenSSL to patched version FIRST THING
 RUN apk add --no-cache --upgrade openssl=3.5.4-r0
 
+# Upgrade pip to fix CVE-2025-8869
+RUN pip install --no-cache-dir --upgrade pip==25.3
+
 # Add MCP registry label for package validation
 LABEL io.modelcontextprotocol.server.name="io.github.neverinfamous/sqlite-mcp-server"
 
