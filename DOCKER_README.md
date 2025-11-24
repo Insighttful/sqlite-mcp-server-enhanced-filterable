@@ -1,6 +1,6 @@
 # SQLite MCP Server
 
-Last Updated October 27, 2025 - Production/Stable v2.6.3
+Last Updated November 24, 2025 - Production/Stable v2.6.3
 
 [![GitHub](https://img.shields.io/badge/GitHub-neverinfamous/sqlite--mcp--server-blue?logo=github)](https://github.com/neverinfamous/sqlite-mcp-server)
 [![Docker Pulls](https://img.shields.io/docker/pulls/writenotenow/sqlite-mcp-server)](https://hub.docker.com/r/writenotenow/sqlite-mcp-server)
