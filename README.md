@@ -31,7 +31,8 @@ Transform SQLite into a powerful, AI-ready database engine with **73 specialized
 
 ### Configuration & Usage
 - [📚 MCP Client Configuration](#-mcp-client-configuration)
-- [🎨 Usage Examples](#-usage-examples)
+- [�️ Tool Filtering](#️-tool-filtering)
+- [�🎨 Usage Examples](#-usage-examples)
 - [📊 Tool Categories](#-tool-categories)
 
 ### Resources & Information
@@ -270,28 +271,160 @@ After installation, Cursor will use this Docker-based configuration:
 
 ## 📚 **MCP Client Configuration**
 
-### **Claude Desktop**
+### **Windsurf / Cursor (uvx - Recommended)**
 ```json
 {
   "mcpServers": {
-    "sqlite-mcp-server": {
-      "command": "python",
-      "args": ["/path/to/sqlite-mcp-server/start_sqlite_mcp.py", "--db-path", "/path/to/database.db"]
+    "sqlite": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/neverinfamous/sqlite-mcp-server.git",
+        "mcp-server-sqlite",
+        "--db-path",
+        "/path/to/your/database.db"
+      ],
+      "env": {}
     }
   }
 }
 ```
 
-### **Docker with Claude Desktop**
+**With Tool Filtering** (to stay under 100-tool limits):
 ```json
 {
   "mcpServers": {
-    "sqlite-mcp-server": {
-      "command": "docker",
-      "args": ["run", "-i", "--rm", "-v", "/path/to/project:/workspace", "writenotenow/sqlite-mcp-server:latest", "--db-path", "/workspace/database.db"]
+    "sqlite": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/neverinfamous/sqlite-mcp-server.git",
+        "mcp-server-sqlite",
+        "--db-path",
+        "/path/to/your/database.db"
+      ],
+      "env": {
+        "SQLITE_MCP_TOOL_FILTER": "-vector,-stats,-spatial,-text"
+      }
     }
   }
 }
+```
+
+### **Claude Desktop (Python)**
+```json
+{
+  "mcpServers": {
+    "sqlite": {
+      "command": "python",
+      "args": ["-m", "mcp_server_sqlite", "--db-path", "/path/to/database.db"],
+      "env": {}
+    }
+  }
+}
+```
+
+**With Tool Filtering:**
+```json
+{
+  "mcpServers": {
+    "sqlite": {
+      "command": "python",
+      "args": ["-m", "mcp_server_sqlite", "--db-path", "/path/to/database.db"],
+      "env": {
+        "SQLITE_MCP_TOOL_FILTER": "-vector,-stats,-spatial"
+      }
+    }
+  }
+}
+```
+
+### **Docker**
+```json
+{
+  "mcpServers": {
+    "sqlite": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-v", "/path/to/project:/workspace",
+        "writenotenow/sqlite-mcp-server:latest",
+        "--db-path", "/workspace/database.db"
+      ]
+    }
+  }
+}
+```
+
+**With Tool Filtering** (pass env via `-e` flag):
+```json
+{
+  "mcpServers": {
+    "sqlite": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-e", "SQLITE_MCP_TOOL_FILTER=-vector,-stats,-spatial,-text",
+        "-v", "/path/to/project:/workspace",
+        "writenotenow/sqlite-mcp-server:latest",
+        "--db-path", "/workspace/database.db"
+      ]
+    }
+  }
+}
+```
+
+---
+
+## 🎛️ **Tool Filtering**
+
+Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `SQLITE_MCP_TOOL_FILTER` environment variable to expose only the tools you need.
+
+### **Filter Syntax**
+
+| Syntax | Description |
+|--------|-------------|
+| `-group` | Disable all tools in a group |
+| `-tool` | Disable a specific tool |
+| `+tool` | Re-enable a tool (useful after group disable) |
+
+Rules are processed **left-to-right**, so order matters.
+
+### **Available Groups**
+
+| Group | Tools | Description |
+|-------|-------|-------------|
+| `core` | 5 | Basic CRUD: read_query, write_query, create_table, list_tables, describe_table |
+| `fts` | 4 | Full-text search: fts_search, create_fts_table, rebuild_fts_index, hybrid_search |
+| `vector` | 11 | Semantic/vector search and embeddings |
+| `json` | 9 | JSON operations and validation |
+| `virtual` | 8 | Virtual tables: CSV, R-Tree, series |
+| `spatial` | 7 | SpatiaLite geospatial operations |
+| `text` | 7 | Text processing: fuzzy, phonetic, regex |
+| `stats` | 8 | Statistical analysis |
+| `admin` | 14 | Database administration and PRAGMA |
+| `misc` | 5 | Miscellaneous utilities |
+
+### **Examples**
+
+**Reduce to ~50 tools** (disable heavy groups):
+```
+SQLITE_MCP_TOOL_FILTER="-vector,-stats,-spatial,-text"
+```
+
+**Core + JSON only** (minimal footprint):
+```
+SQLITE_MCP_TOOL_FILTER="-fts,-vector,-virtual,-spatial,-text,-stats,-admin,-misc"
+```
+
+**Disable admin but keep vacuum and backup**:
+```
+SQLITE_MCP_TOOL_FILTER="-admin,+vacuum_database,+backup_database"
+```
+
+**Read-only mode** (disable write operations):
+```
+SQLITE_MCP_TOOL_FILTER="-write_query,-create_table"
 ```
 
 [⬆️ Back to Table of Contents](#-table-of-contents)

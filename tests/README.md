@@ -29,7 +29,8 @@ python test_comprehensive.py --standard
 - `test_foreign_keys.py` - Foreign key constraint testing
 - `test_parameter_binding.py` - SQL parameter binding
 - `test_multi_database.py` - Multi-database operations
-- `test_sql_injection.py` - **NEW**: Comprehensive SQL injection protection testing
+- `test_sql_injection.py` - Comprehensive SQL injection protection testing
+- `test_tool_filtering.py` - **NEW**: Tool filtering via `SQLITE_MCP_TOOL_FILTER` env var
 
 ### Security Testing (`test_sql_injection.py`) 🛡️
 - **Purpose**: Comprehensive SQL injection vulnerability testing
