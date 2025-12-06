@@ -30,6 +30,7 @@ from .json_logger import JsonLogger
 from .schema_updater import SchemaUpdater
 from .diagnostics import DiagnosticsService
 from .json_helpers import JSONPathValidator, JSONQueryBuilder, merge_json_objects, validate_json_security
+from .tool_filtering import filter_tools, is_tool_enabled
 
 # Load configuration from environment first
 DEBUG_MODE = os.environ.get('SQLITE_DEBUG', 'false').lower() in ('true', '1', 'yes')
@@ -3487,15 +3488,19 @@ async def main(db_path: str = "sqlite_mcp.db"):
                 ),
             ]
             
-            return basic_tools + diagnostic_tools
+            return filter_tools(basic_tools + diagnostic_tools)
         else:
-            return basic_tools
+            return filter_tools(basic_tools)
 
     @server.call_tool()
     async def handle_call_tool(  # type: ignore[misc]
         name: str, arguments: dict[str, Any] | None
     ) -> list[types.TextContent | types.ImageContent | types.EmbeddedResource]:
         """Handle tool execution requests"""
+        # Check if tool is enabled by filtering
+        if not is_tool_enabled(name):
+            return [types.TextContent(type="text", text=f"Tool '{name}' is disabled by filtering configuration")]
+
         try:
             # Delegate to helper functions for basic tools
             if name == "list_tables":
